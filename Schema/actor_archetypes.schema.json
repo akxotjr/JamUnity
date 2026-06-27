@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "jam://schema/actor_archetypes.schema.json",
+  "title": "Jam Actor Archetypes",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "archetypes"],
+  "$defs": {
+    "u64": { "type": "integer", "minimum": 0, "maximum": 18446744073709551615 },
+    "nonzero_u64": { "type": "integer", "minimum": 1, "maximum": 18446744073709551615 }
+  },
+  "properties": {
+    "version": { "type": "integer" },
+    "archetypes": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "archetype_key"
+        ],
+        "properties": {
+          "archetype_key": { "$ref": "#/$defs/nonzero_u64" },
+          "physics_archetype": {
+            "type": "string",
+            "description": "Authoring reference string to the physics actor archetype name."
+          },
+          "physics_archetype_key": {
+            "$ref": "#/$defs/u64",
+            "description": "Runtime key for the referenced physics actor archetype."
+          }
+        }
+      }
+    }
+  }
+}

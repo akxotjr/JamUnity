@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5ade0c844c81b348957582ddb591c70, type: 3}
+  m_Name: Skeleton01
+  m_EditorClassIdentifier: Assembly-CSharp::JUActorArchetypeData
+  archetypeName: Skeleton01
+  archetypeKeyOverride: 
+  archetypeKey: 4226926309840158225
+  actorPrefab: {fileID: 5250631553204216930, guid: 83db03c94e89df34ebaf31c49265ea57, type: 3}

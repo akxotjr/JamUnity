@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 134c929fcbe860949a753a92f09da76f, type: 3}
+  m_Name: Skeleton01
+  m_EditorClassIdentifier: Assembly-CSharp::JUPhysicsActorTemplateData
+  assetName: Skeleton01
+  assetKey: 1707507217
+  actorType: 1
+  bodyType: 1
+  motionType: 4
+  motionFlags: 0
+  spawnPolicy: 1
+  allowReplication: 1
+  rigidShapes: []
+  dynamicBody: {fileID: 0}
+  behaviorKind: 0
+  kinematicBehavior: {fileID: 0}
+  projectileBehavior: {fileID: 0}
+  cctBody: {fileID: 11400000, guid: 33790a325239c28499430ed5edeb8aeb, type: 2}
+  hitboxes: []
+  controllerType: 1
+  moveConfig: {fileID: 11400000, guid: 47e1fd8736c437347958435b29827d2f, type: 2}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "actor_archetype_sets": {
+    "catalog.actor_archetypes.default": {
+      "key": 1158712478512089767,
+      "path": "Contents/actor_archetypes.json"
+    }
+  },
+  "physics_assets": {
+    "catalog.physics_assets.default": {
+      "key": 11144137261551758586,
+      "path": "Contents/physics_asset.json"
+    }
+  },
+  "physics_levels": {
+    "catalog.physics_levels.dev_field": {
+      "key": 8063772599906653069,
+      "path": "Contents/physics_level.dev_field.json"
+    }
+  }
+}

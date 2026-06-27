@@ -1,0 +1,50 @@
+using UnityEngine;
+
+using JamUnity.Core.Data;
+
+namespace JamUnity.Physics.Definition
+{
+    [CreateAssetMenu(menuName = "JamUnity/Physics/Material Data", fileName = "PhysicsMaterialData")]
+    public sealed class MaterialData : AssetData<MaterialDto>
+    {
+        [SerializeField] private float staticFriction  = 0.5f;
+        [SerializeField] private float dynamicFriction = 0.5f;
+        [SerializeField] private float restitution     = 0.1f;
+    
+        public float StaticFriction  => staticFriction;
+        public float DynamicFriction => dynamicFriction;
+        public float Restitution     => restitution;
+    
+        public override MaterialDto ToDto()
+        {
+            return new MaterialDto
+            {
+                staticFriction  = staticFriction,
+                dynamicFriction = dynamicFriction,
+                restitution     = restitution,
+            };
+        }
+    
+        public override void FromDto(MaterialDto dto)
+        {
+            if (dto == null)
+                return;
+    
+            staticFriction  = dto.staticFriction;
+            dynamicFriction = dto.dynamicFriction;
+            restitution     = dto.restitution;
+            SyncAssetIdentity();
+        }
+    
+        protected override ulong ComputeDerivedAssetKey()
+        {
+            return PhysicsAssetDatabase.MakeHandleKey(AssetName);
+        }
+    
+        private void OnValidate()
+        {
+            SyncAssetIdentity();
+        }
+    }
+
+} // namespace JamUnity.Physics.Definition

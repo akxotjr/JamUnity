@@ -63,8 +63,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2541fa489ed858a4da3c301df399ce19, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JUActorManager
-  actorArchetypeDatabase: {fileID: 0}
-  physicsAssetDatabase: {fileID: 0}
+  actorArchetypeDatabase: {fileID: 11400000, guid: 32f218c2c66aa1b4eb84aff201641385, type: 2}
+  physicsAssetDatabase: {fileID: 11400000, guid: 739bb6fd87ee8a34c8853c17eba68316, type: 2}
   defaultParent: {fileID: 205379976624585300}
 --- !u!114 &3044079490135501023
 MonoBehaviour:

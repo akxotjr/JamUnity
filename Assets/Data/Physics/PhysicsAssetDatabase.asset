@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25e7a7b4f3ea7b9408adc8cc1c0c4293, type: 3}
   m_Name: PhysicsAssetDatabase
   m_EditorClassIdentifier: Assembly-CSharp::JUPhysicsAssetDatabase
-  exportRelativePath: ../Jam-dev/TestApp/Contents/physics_asset.json
+  sharedDataPath: ./Shared/physics_asset.json
   version: 1
   materials:
   - {fileID: 11400000, guid: 09f6c8b41a4e76745acf82410adcb27e, type: 2}

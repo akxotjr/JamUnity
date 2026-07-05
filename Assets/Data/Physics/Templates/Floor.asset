@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Floor
   m_EditorClassIdentifier: Assembly-CSharp::JUPhysicsActorTemplateData
   assetName: Floor
-  assetKey: 3438406429
+  assetKey: 13150330638402972445
   actorType: 0
   bodyType: 0
   motionType: 1

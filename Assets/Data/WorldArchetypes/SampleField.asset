@@ -13,11 +13,10 @@ MonoBehaviour:
   m_Name: SampleField
   m_EditorClassIdentifier: Assembly-CSharp::JUWorldArchetypeData
   assetName: SampleField
-  assetKey: 3367496025
+  assetKey: 16632369605699430745
   templateName: SampleField
-  templateKey: 3367496025
-  sceneName: SampleField
-  levelName: SampleField
+  templateKey: 16632369605699430745
+  presentationName: SampleField
   actorArchetypesName: ActorArchetypeDatabase
+  actorLevelName: SampleField
   physicsAssetName: PhysicsAssetDatabase
-  physicsLevelName: SampleField

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: SampleField
   m_EditorClassIdentifier: Assembly-CSharp::JUWorldTemplateData
   assetName: SampleField
+  assetKey: 16632369605699430745
   kind: 0
   group: 1
   allowMultipleInstancePerUser: 0

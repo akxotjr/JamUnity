@@ -320,7 +320,6 @@ GameObject:
   - component: {fileID: 1891058852}
   - component: {fileID: 1891058851}
   - component: {fileID: 1891058850}
-  - component: {fileID: 1891058849}
   m_Layer: 0
   m_Name: ClientRoot
   m_TagString: Untagged
@@ -328,21 +327,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1891058849
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1891058848}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4603e823ad2e0af43b63a1cf20d65b1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::JUClientRoot
-  networkDriver: {fileID: 1891058852}
-  worldManager: {fileID: 1891058851}
-  inputAdapter: {fileID: 1891058850}
 --- !u!114 &1891058850
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -355,7 +339,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7405f5c8b3dba5f449593bfc914b64b5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JUInputAdapter
-  yawSource: {fileID: 0}
+  yawSource: {fileID: 1891058853}
 --- !u!114 &1891058851
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -368,7 +352,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93ced25505489e4459bd7b6d94c8f2ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JUWorldManager
-  worldPresentationRoot: {fileID: 0}
+  worldPresentationRoot: {fileID: 1891058853}
+  sharedDataCatalogAssetPath: ./Shared/shared_data_catalog.json
   worldTemplateDatabase: {fileID: 11400000, guid: ed40ac3f20fae49428cf97c484ec480b, type: 2}
   worldArchetypeDatabase: {fileID: 11400000, guid: 2fce5c93f7d2be64eb0840201ce2e046, type: 2}
   worldPresentationDatabase: {fileID: 11400000, guid: 6570f30192d64ba47bc56edd734b5978, type: 2}
@@ -378,6 +363,7 @@ MonoBehaviour:
   activePresentationName: 
   activeMainLocalWorldId: 0
   activeMainWorldArchetypeKey: 0
+  switchState: 0
 --- !u!114 &1891058852
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -395,7 +381,7 @@ MonoBehaviour:
   udpPort: 8888
   accountId: 1000
   instanceId: 0
-  autoAssignTemplateId: 1
+  autoAssignWorldArchetypeName: 
   headlessWorld: 0
   autoAssignOnReady: 1
   initializeOnStart: 1

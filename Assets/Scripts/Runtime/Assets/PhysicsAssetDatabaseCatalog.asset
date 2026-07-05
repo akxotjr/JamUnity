@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2bb3cc4dd5ee6ff77889900aabbccdde, type: 3}
   m_Name: PhysicsAssetDatabaseCatalog
-  m_EditorClassIdentifier: Assembly-CSharp::JUPhysicsAssetDatabaseCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::JamUnity.Client.Catalog.PhysicsAssetDatabaseCatalog
   entries:
-  - name: default_physics_asset
+  - name: PhysicsAssetDatabase
     database: {fileID: 11400000, guid: 739bb6fd87ee8a34c8853c17eba68316, type: 2}

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Skeleton01_CctBody
   m_EditorClassIdentifier: Assembly-CSharp::JUCctBodyData
   assetName: Skeleton01_CctBody
-  assetKey: 2805480288
+  assetKey: 17158917082205141856
   radius: 0.5
   height: 0.75
   material: {fileID: 11400000, guid: 09f6c8b41a4e76745acf82410adcb27e, type: 2}

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30067816d6cc2f44eab5a835a8f41161, type: 3}
   m_Name: ActorArchetypeDatabase
   m_EditorClassIdentifier: Assembly-CSharp::JUActorArchetypeDatabase
-  sharedDataPath: ../Jam-dev/TestApp/Contents/actor_archetypes.json
+  sharedDataPath: ./Shared/actor_archetypes.json
   sharedDataVersion: 1
   archetypes:
+  - {fileID: 11400000, guid: ebae690531c5f834f82f0d4b10ba9652, type: 2}
   - {fileID: 11400000, guid: 1470b46af9cd17640901aed438d64bbb, type: 2}
-  - {fileID: 11400000, guid: c7b35c2365fa58c4299d788103c60242, type: 2}

@@ -120,9 +120,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db3f5961a9cef804ab5da323d5ea355a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JUPhysicsPrefabAuthoring
-  exportEnabled: 1
-  templateNameOverride: 
-  template: {fileID: 11400000, guid: 785f7c4065e12254fb8a7587f5dba113, type: 2}
+  template: {fileID: 0}
 --- !u!1 &6711401508996709699
 GameObject:
   m_ObjectHideFlags: 0

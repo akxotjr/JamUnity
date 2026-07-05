@@ -11,7 +11,5 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d4b7b1ac429a6f641b171290c26cad88, type: 3}
   m_Name: WorldPresentationDatabase
-  m_EditorClassIdentifier: Assembly-CSharp::JUWorldPresentationDatabase
-  entries:
-  - sceneName: SampleField
-    worldRootPrefab: {fileID: 3044079490135501023, guid: 1456ccf674e7a4247a260aa68b154726, type: 3}
+  m_EditorClassIdentifier: Assembly-CSharp::JamUnity.World.Presentation.WorldPresentationDatabase
+  entries: []

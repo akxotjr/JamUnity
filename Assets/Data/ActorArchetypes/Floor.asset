@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5ade0c844c81b348957582ddb591c70, type: 3}
   m_Name: Floor
   m_EditorClassIdentifier: Assembly-CSharp::JUActorArchetypeData
-  archetypeName: Floor
+  assetName: Floor
+  assetKey: 0
   archetypeKeyOverride: 
   archetypeKey: 13150330638402972445
   actorPrefab: {fileID: 26889947704933565, guid: 4ec676e73b496164fb6e4d32e6204a8b, type: 3}

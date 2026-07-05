@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Character_Mat
   m_EditorClassIdentifier: Assembly-CSharp::JUPhysicsMaterialData
   assetName: Character_Mat
-  assetKey: 1823505077
+  assetKey: 14601514946969762485
   staticFriction: 0.5
   dynamicFriction: 0.5
   restitution: 0.1

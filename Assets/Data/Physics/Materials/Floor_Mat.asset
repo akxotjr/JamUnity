@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Floor_Mat
   m_EditorClassIdentifier: Assembly-CSharp::JUPhysicsMaterialData
   assetName: Floor_Mat
-  assetKey: 4036862700
+  assetKey: 10962547433122145004
   staticFriction: 0.5
   dynamicFriction: 0.5
   restitution: 0.1

@@ -13,22 +13,12 @@ MonoBehaviour:
   m_Name: Floor_Shape
   m_EditorClassIdentifier: Assembly-CSharp::JUPhysicsShapeData
   assetName: Floor_Shape
-  assetKey: 3803403203
+  assetKey: 12599898749782938563
   type: 1
   localPosition: {x: 0, y: 0, z: 0}
   localRotation: {x: 0, y: 0, z: 0, w: 1}
   material: {fileID: 11400000, guid: fc8cb073ad4230a48b5b62b43d3f51b6, type: 2}
   shapeFlag: 0
-  simFilter:
-    word0: 1
-    word1: 0
-    word2: 0
-    word3: 0
-  qryFilter:
-    word0: 0
-    word1: 0
-    word2: 0
-    word3: 0
   contactOffset: 0
   restOffset: 0.02
   halfExtents: {x: 100, y: 0.5, z: 100}

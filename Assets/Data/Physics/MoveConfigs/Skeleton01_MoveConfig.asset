@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Skeleton01_MoveConfig
   m_EditorClassIdentifier: Assembly-CSharp::JUCharacterMoveConfigData
   assetName: Skeleton01_MoveConfig
-  assetKey: 1817383205
+  assetKey: 13710762077215461669
   gravity: 25
   groundAccel: 35
   groundFriction: 8

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1aa2bb3cc4dd5ee6ff77889900aabbcc, type: 3}
   m_Name: ActorArchetypeDatabaseCatalog
-  m_EditorClassIdentifier: Assembly-CSharp::JUActorArchetypeDatabaseCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::JamUnity.Client.Catalog.ActorArchetypeDatabaseCatalog
   entries:
-  - name: default_actor_archetypes
+  - name: ActorArchetypeDatabase
     database: {fileID: 11400000, guid: 32f218c2c66aa1b4eb84aff201641385, type: 2}

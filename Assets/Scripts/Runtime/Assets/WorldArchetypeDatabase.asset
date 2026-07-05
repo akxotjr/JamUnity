@@ -11,8 +11,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1bdd2140827aea64f87dc65c7ceccb0e, type: 3}
   m_Name: WorldArchetypeDatabase
-  m_EditorClassIdentifier: Assembly-CSharp::JUWorldArchetypeDatabase
-  worldArchetypesAssetPath: C:/Users/akxotjr/GameWorkSpace/JamUnityClient/Schema/world_archetypes.json
+  m_EditorClassIdentifier: Assembly-CSharp::JamUnity.World.Archetype.WorldArchetypeDatabase
+  worldArchetypesAssetPath: ./Shared/world_archetypes.json
   version: 1
   entries:
   - {fileID: 11400000, guid: add3ae91a78162444a7f5bf1e9852bdb, type: 2}

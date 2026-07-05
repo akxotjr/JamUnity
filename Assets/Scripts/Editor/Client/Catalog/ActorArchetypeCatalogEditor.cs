@@ -8,7 +8,7 @@ namespace JamUnity.Editor.Client.Catalog
 {
     
     [CustomEditor(typeof(ActorArchetypeDatabaseCatalog))]
-    public sealed class ActorArchetypeDatabaseCatalogEditor : UnityEditor.Editor
+    public sealed class ActorArchetypeCatalogEditor : UnityEditor.Editor
     {
         private const string DefaultDatabasePath = "Assets/Data/ActorArchetypeDatabase.asset";
 

@@ -6,7 +6,7 @@ using JamUnity.Physics.Definition;
 namespace JamUnity.Editor.Client.Catalog
 {
     [CustomEditor(typeof(PhysicsAssetDatabaseCatalog))]
-    public sealed class PhysicsAssetDatabaseCatalogEditor : UnityEditor.Editor
+    public sealed class PhysicsAssetCatalogEditor : UnityEditor.Editor
     {
         private const string DefaultDatabasePath = "Assets/Data/Physics/PhysicsAssetDatabase.asset";
 

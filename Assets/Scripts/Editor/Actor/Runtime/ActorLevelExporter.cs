@@ -9,6 +9,7 @@ using JamUnity.Actor.Archetype;
 using JamUnity.Actor.Runtime;
 using JamUnity.Physics.Definition;
 using JamUnity.World.Runtime;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Editor.Actor.Runtime
 {
@@ -232,25 +233,25 @@ namespace JamUnity.Editor.Actor.Runtime
 
         private static string BuildJson(string worldName, List<LevelEntry> entries)
         {
-            ActorLevelAssetDto root = new()
+            SharedGen.ActorLevelsRootDto root = new()
             {
                 version = 1,
                 sceneName = worldName,
-                instances = new List<ActorLevelInstanceDto>(entries.Count),
+                instances = new List<SharedGen.ActorLevelInstanceDto>(entries.Count),
             };
 
             for (int i = 0; i < entries.Count; ++i)
             {
                 LevelEntry entry = entries[i];
-                root.instances.Add(new ActorLevelInstanceDto
+                root.instances.Add(new SharedGen.ActorLevelInstanceDto
                 {
                     levelActorId = entry.LevelActorId,
                     actorArchetype = entry.ActorArchetypeName,
                     actorArchetypeKey = entry.ArchetypeKey,
-                    pose = new PoseDto
+                    spawnPose = new SharedGen.SpawnPoseDto()
                     {
-                        p = new[] { entry.Position.x, entry.Position.y, entry.Position.z },
-                        q = new[] { entry.Rotation.x, entry.Rotation.y, entry.Rotation.z, entry.Rotation.w },
+                        p = new List<float> { entry.Position.x, entry.Position.y, entry.Position.z },
+                        q = new List<float> { entry.Rotation.x, entry.Rotation.y, entry.Rotation.z, entry.Rotation.w },
                     }
                 });
             }

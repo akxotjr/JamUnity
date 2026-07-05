@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "world_archetypes": {
+    "SampleField": {
+      "actor_archetypes_name": "ActorArchetypeDatabase",
+      "actor_level_name": "SampleField",
+      "archetype_key": 16632369605699430745,
+      "physics_asset_name": "PhysicsAssetDatabase",
+      "presentation_name": "SampleField",
+      "template_key": 16632369605699430745,
+      "template_name": "SampleField"
+    }
+  }
+}

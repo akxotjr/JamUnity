@@ -5,7 +5,7 @@ using JamUnity.Actor.Runtime;
 namespace JamUnity.Editor.Actor.Runtime
 {
     [CustomEditor(typeof(LevelSpawnAuthoring))]
-    public sealed class LevelSpawnAuthoringEditor : UnityEditor.Editor
+    public sealed class ActorLevelAuthoringEditor : UnityEditor.Editor
     {
         private SerializedProperty exportEnabledProp;
         private SerializedProperty layerNameProp;

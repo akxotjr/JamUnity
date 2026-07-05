@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "actor_archetype_sets": {
+    "ActorArchetypeDatabase": {
+      "key": 4659713779733970208,
+      "path": "actor_archetypes.json"
+    }
+  },
+  "physics_assets": {
+    "PhysicsAssetDatabase": {
+      "key": 5605065435473855819,
+      "path": "physics_asset.json"
+    }
+  },
+  "actor_levels": {
+    "SampleField": {
+      "key": 16632369605699430745,
+      "path": "SampleField.actor_level.json"
+    }
+  }
+}

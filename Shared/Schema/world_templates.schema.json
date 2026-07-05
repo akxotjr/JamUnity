@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "jam://schema/world_templates.schema.json",
+  "title": "Jam World Templates",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "world_templates"],
+  "$defs": {
+    "nonzero_u64": { "type": "integer", "minimum": 1, "maximum": 18446744073709551615 }
+  },
+  "properties": {
+    "version": { "type": "integer" },
+    "world_templates": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "template_key",
+          "kind",
+          "group",
+          "allow_multiple_instance_per_user",
+          "persistent",
+          "destroy_when_empty",
+          "is_private",
+          "max_active_gameplay_memberships",
+          "capacity",
+          "tick_mode"
+        ],
+        "properties": {
+          "template_key": { "$ref": "#/$defs/nonzero_u64" },
+          "kind": { "type": "string", "enum": ["virtual", "physical"] },
+          "group": { "type": "integer" },
+          "allow_multiple_instance_per_user": { "type": "boolean" },
+          "persistent": { "type": "boolean" },
+          "destroy_when_empty": { "type": "boolean" },
+          "is_private": { "type": "boolean" },
+          "max_active_gameplay_memberships": { "type": "integer" },
+          "capacity": { "type": "integer" },
+          "tick_mode": { "type": "string", "enum": ["none", "fixed", "on_demand"] }
+        }
+      }
+    }
+  }
+}

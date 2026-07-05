@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "archetypes": {
+    "Character": {
+      "archetype_key": 12393382550867685456,
+      "physics_archetype": "Skeleton01",
+      "physics_archetype_key": 4226926309840158225
+    },
+    "Floor": {
+      "archetype_key": 13150330638402972445,
+      "physics_archetype": "Floor",
+      "physics_archetype_key": 13150330638402972445
+    }
+  }
+}

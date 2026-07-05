@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "world_templates": {
+    "SampleField": {
+      "template_key": 16632369605699430745,
+      "kind": "physical",
+      "group": 1,
+      "allow_multiple_instance_per_user": false,
+      "persistent": false,
+      "destroy_when_empty": true,
+      "is_private": false,
+      "max_active_gameplay_memberships": 1,
+      "capacity": 32,
+      "tick_mode": "fixed"
+    }
+  }
+}

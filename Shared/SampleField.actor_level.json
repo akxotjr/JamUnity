@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "scene_name": "SampleField",
+  "instances": [
+    {
+      "level_actor_id": 1,
+      "actor_archetype": "Floor",
+      "actor_archetype_key": 13150330638402972445,
+      "pose": {
+        "p": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "q": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@ using JamUnity.Editor.Core;
 using JamUnity.Editor.World.Template;
 using JamUnity.World.Archetype;
 using JamUnity.World.Template;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Editor.World.Archetype
 {
@@ -59,10 +60,10 @@ namespace JamUnity.Editor.World.Archetype
 
                 database.SortAndClean();
 
-                WorldArchetypeAssetDto root = new()
+                SharedGen.WorldArchetypesRootDto root = new()
                 {
                     version = database.Version,
-                    worldArchetypes = new Dictionary<string, WorldArchetypeDto>()
+                    worldArchetypes = new Dictionary<string, SharedGen.WorldArchetypeDto>()
                 };
                 List<string> errors = new();
                 List<string> keyMismatches = new();
@@ -82,7 +83,7 @@ namespace JamUnity.Editor.World.Archetype
                         continue;
                     }
 
-                    WorldArchetypeDto dto = asset.ToDto();
+                    SharedGen.WorldArchetypeDto dto = asset.ToDto();
                     if (dto == null)
                     {
                         errors.Add($"[{assetName}] failed to build world archetype dto.");

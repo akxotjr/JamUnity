@@ -43,9 +43,13 @@ namespace JamUnity.Editor.World.Template
         private void DrawConfiguration()
         {
             EditorGUILayout.LabelField("Configuration", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(worldTemplateAssetPathProp, new GUIContent("World Template Asset Path"));
+            EditorGUILayout.PropertyField(worldTemplateAssetPathProp, new GUIContent("Shared Data Path"));
             using (new EditorGUI.DisabledScope(true))
+            {
+                EditorGUILayout.TextField("Database Asset Path", WorldTemplateDatabase.DatabaseAssetPath);
+                EditorGUILayout.TextField("Asset Data Root", WorldTemplateDatabase.WorldTemplateDataRoot);
                 EditorGUILayout.PropertyField(versionProp, new GUIContent("Version"));
+            }
             EditorGUILayout.Space();
         }
 

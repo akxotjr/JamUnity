@@ -1,11 +1,12 @@
 using UnityEngine;
 
 using JamUnity.Core.Data;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Physics.Definition
 {
     [CreateAssetMenu(menuName = "JamUnity/Physics/Material Data", fileName = "PhysicsMaterialData")]
-    public sealed class MaterialData : AssetData<MaterialDto>
+    public sealed class MaterialData : AssetData<SharedGen.MaterialDto>
     {
         [SerializeField] private float staticFriction  = 0.5f;
         [SerializeField] private float dynamicFriction = 0.5f;
@@ -15,21 +16,21 @@ namespace JamUnity.Physics.Definition
         public float DynamicFriction => dynamicFriction;
         public float Restitution     => restitution;
     
-        public override MaterialDto ToDto()
+        public override SharedGen.MaterialDto ToDto()
         {
-            return new MaterialDto
+            return new SharedGen.MaterialDto
             {
                 staticFriction  = staticFriction,
                 dynamicFriction = dynamicFriction,
                 restitution     = restitution,
             };
         }
-    
-        public override void FromDto(MaterialDto dto)
+        
+        public override void FromDto(SharedGen.MaterialDto dto)
         {
             if (dto == null)
                 return;
-    
+
             staticFriction  = dto.staticFriction;
             dynamicFriction = dto.dynamicFriction;
             restitution     = dto.restitution;

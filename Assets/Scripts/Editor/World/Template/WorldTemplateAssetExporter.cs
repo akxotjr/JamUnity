@@ -6,6 +6,7 @@ using UnityEditor;
 using UnityEngine;
 using JamUnity.Editor.Core;
 using JamUnity.World.Template;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Editor.World.Template
 {
@@ -56,15 +57,15 @@ namespace JamUnity.Editor.World.Template
 
                 database.SortAndClean();
 
-                WorldTemplateAssetDto root = new()
+                SharedGen.WorldTemplatesRootDto root = new()
                 {
                     version = database.Version
                 };
                 List<string> errors = new();
                 List<string> keyMismatches = new();
-                CollectNamedAssets(database.Entries, root.worldTemplates = new Dictionary<string, WorldTemplateDto>(System.StringComparer.Ordinal), errors);
+                CollectNamedAssets(database.Entries, root.worldTemplates = new Dictionary<string, SharedGen.WorldTemplateDto>(System.StringComparer.Ordinal), errors);
 
-                foreach (KeyValuePair<string, WorldTemplateDto> pair in root.worldTemplates)
+                foreach (KeyValuePair<string, SharedGen.WorldTemplateDto> pair in root.worldTemplates)
                 {
                     if (pair.Value == null)
                         continue;

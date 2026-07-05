@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using JamUnity.Client.Catalog;
 using UnityEditor;
 using UnityEngine;
 using JamUnity.World.Archetype;
@@ -62,12 +63,23 @@ namespace JamUnity.Editor.World.Runtime
         {
             EditorGUILayout.LabelField("Configuration", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(worldPresentationRootProp, new GUIContent("World Presentation Root"));
-            EditorGUILayout.PropertyField(sharedDataCatalogAssetPathProp, new GUIContent("Shared Data Catalog Asset Path"));
-            EditorGUILayout.PropertyField(worldTemplateDatabaseProp, new GUIContent("World Template Database"));
-            EditorGUILayout.PropertyField(worldArchetypeDatabaseProp, new GUIContent("World Archetype Database"));
-            EditorGUILayout.PropertyField(worldPresentationDatabaseProp, new GUIContent("World Presentation Database"));
-            EditorGUILayout.PropertyField(actorArchetypeDatabaseCatalogProp, new GUIContent("Actor Archetype DB Catalog"));
-            EditorGUILayout.PropertyField(physicsAssetDatabaseCatalogProp, new GUIContent("Physics Asset DB Catalog"));
+            EditorGUILayout.PropertyField(sharedDataCatalogAssetPathProp, new GUIContent("Shared Data Catalog Path"));
+            WorldManager worldManager = (WorldManager)target;
+            using (new EditorGUI.DisabledScope(true))
+            {
+                EditorGUILayout.ObjectField("World Template Database", worldManager.WorldTemplateDatabase, typeof(WorldTemplateDatabase), false);
+                EditorGUILayout.ObjectField("World Archetype Database", worldManager.WorldArchetypeDatabase, typeof(WorldArchetypeDatabase), false);
+                EditorGUILayout.ObjectField("World Presentation Database", worldManager.WorldPresentationDatabase, typeof(WorldPresentationDatabase), false);
+                EditorGUILayout.ObjectField("Actor Archetype DB Catalog", worldManager.ActorArchetypeDatabaseCatalog, typeof(ActorArchetypeDatabaseCatalog), false);
+                EditorGUILayout.ObjectField("Physics Asset DB Catalog", worldManager.PhysicsAssetDatabaseCatalog, typeof(PhysicsAssetDatabaseCatalog), false);
+            }
+            using (new EditorGUI.DisabledScope(true))
+            {
+                EditorGUILayout.TextField("Resolved Shared Catalog Path", worldManager.ResolvedSharedDataCatalogAssetPath);
+                EditorGUILayout.TextField("Resolved World Template Path", worldManager.ResolvedWorldTemplateAssetPath);
+                EditorGUILayout.TextField("Resolved World Archetype Path", worldManager.ResolvedWorldArchetypesAssetPath);
+                EditorGUILayout.TextField("Default Runtime Asset Root", JamUnity.Core.Util.Path.RuntimeAssetRoot);
+            }
             EditorGUILayout.Space();
         }
 

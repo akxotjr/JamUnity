@@ -147,7 +147,7 @@ namespace JamUnity.Core.Native
         public struct ActorSpawnedEvent
         {
             public uint     objectId;
-            public ulong    archetypeKey;
+            public ulong    actorArchetypeKey;
             public int      isLevelActor;
             public int      isLocal;
         }

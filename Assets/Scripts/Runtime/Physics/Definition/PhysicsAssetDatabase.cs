@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Reflection;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 using JamUnity.Core.Data;
 
@@ -12,7 +12,12 @@ namespace JamUnity.Physics.Definition
     [CreateAssetMenu(menuName = "JamUnity/Physics Asset Database", fileName = "PhysicsAssetDatabase")]
     public sealed class PhysicsAssetDatabase : ScriptableObject, ISerializationCallbackReceiver
     {
-        [SerializeField] private string exportRelativePath = "../Jam-dev/TestApp/Contents/physics_asset.json";
+        public const string DatabaseAssetPath = "Assets/Data/Physics/PhysicsAssetDatabase.asset";
+        public const string PhysicsDataRoot = "Assets/Data/Physics";
+        public const string DefaultSharedDataPath = Core.Util.Path.PhysicsAssetPath;
+
+        [FormerlySerializedAs("exportRelativePath")]
+        [SerializeField] private string sharedDataPath = DefaultSharedDataPath;
         [SerializeField] private int    version = 1;
         [SerializeField] private List<MaterialData>               materials               = new();
         [SerializeField] private List<MeshData>                   meshes                  = new();
@@ -36,7 +41,8 @@ namespace JamUnity.Physics.Definition
         [NonSerialized] private readonly Dictionary<string, ActorTemplateData>       templatesByName             = new(StringComparer.Ordinal);
         [NonSerialized] private bool lookupBuilt;
 
-        public string   ExportRelativePath => exportRelativePath;
+        public string   SharedDataPath => sharedDataPath?.Trim() ?? string.Empty;
+        public string   ResolvedSharedDataPath => Core.Util.Path.ResolveProjectPath(SharedDataPath);
         public int      Version => version > 0 ? version : 1;
         public IReadOnlyList<MaterialData>                Materials => materials;
         public IReadOnlyList<MeshData>                    Meshes => meshes;
@@ -47,19 +53,6 @@ namespace JamUnity.Physics.Definition
         public IReadOnlyList<KinematicDriverConfigData>   KinematicDriverConfigs => kinematicDriverConfigs;
         public IReadOnlyList<ProjectileConfigData>        ProjectileConfigs => projectileConfigs;
         public IReadOnlyList<ActorTemplateData>           Templates => templates;
-
-        public string ResolveExportPath()
-        {
-            string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
-            string configuredPath = exportRelativePath?.Trim() ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(configuredPath))
-                return string.Empty;
-
-            if (Path.IsPathRooted(configuredPath))
-                return Path.GetFullPath(configuredPath);
-
-            return Path.GetFullPath(Path.Combine(projectRoot, configuredPath));
-        }
 
         public bool LoadFromJson(out string message)
         {
@@ -74,10 +67,24 @@ namespace JamUnity.Physics.Definition
                 if (method == null)
                     continue;
 
-                object[] args = { this, null };
-                bool success = (bool)method.Invoke(null, args);
-                message = args[1] as string ?? string.Empty;
-                return success;
+                try
+                {
+                    object[] args = { this, null };
+                    bool success = (bool)method.Invoke(null, args);
+                    message = args[1] as string ?? string.Empty;
+                    return success;
+                }
+                catch (TargetInvocationException ex)
+                {
+                    Exception inner = ex.InnerException ?? ex;
+                    message = $"Physics asset import failed: {inner}";
+                    return false;
+                }
+                catch (Exception ex)
+                {
+                    message = $"Physics asset import failed: {ex}";
+                    return false;
+                }
             }
 
             message = "Physics asset importer is not available in this editor context.";
@@ -101,11 +108,27 @@ namespace JamUnity.Physics.Definition
                 if (method == null)
                     continue;
 
-                object[] args = { this, null, null };
-                bool success = (bool)method.Invoke(null, args);
-                outputPath = args[1] as string ?? string.Empty;
-                message = args[2] as string ?? string.Empty;
-                return success;
+                try
+                {
+                    object[] args = { this, null, null };
+                    bool success = (bool)method.Invoke(null, args);
+                    outputPath = args[1] as string ?? string.Empty;
+                    message = args[2] as string ?? string.Empty;
+                    return success;
+                }
+                catch (TargetInvocationException ex)
+                {
+                    Exception inner = ex.InnerException ?? ex;
+                    outputPath = string.Empty;
+                    message = $"Physics asset export failed: {inner}";
+                    return false;
+                }
+                catch (Exception ex)
+                {
+                    outputPath = string.Empty;
+                    message = $"Physics asset export failed: {ex}";
+                    return false;
+                }
             }
 
             outputPath = string.Empty;
@@ -131,10 +154,24 @@ namespace JamUnity.Physics.Definition
                 if (method == null)
                     continue;
 
-                object[] args = { this, null };
-                bool success = (bool)method.Invoke(null, args);
-                message = args[1] as string ?? string.Empty;
-                return success;
+                try
+                {
+                    object[] args = { this, null };
+                    bool success = (bool)method.Invoke(null, args);
+                    message = args[1] as string ?? string.Empty;
+                    return success;
+                }
+                catch (TargetInvocationException ex)
+                {
+                    Exception inner = ex.InnerException ?? ex;
+                    message = $"Physics asset validation failed: {inner}";
+                    return false;
+                }
+                catch (Exception ex)
+                {
+                    message = $"Physics asset validation failed: {ex}";
+                    return false;
+                }
             }
 
             message = "Physics asset exporter is not available in this editor context.";
@@ -462,3 +499,6 @@ namespace JamUnity.Physics.Definition
     }
 
 } // namespace JamUnity.Physics.Definition
+
+
+

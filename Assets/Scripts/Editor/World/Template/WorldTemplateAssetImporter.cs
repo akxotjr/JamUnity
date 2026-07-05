@@ -7,12 +7,12 @@ using JamUnity.Core.Data;
 using Newtonsoft.Json;
 using JamUnity.Editor.Core;
 using JamUnity.World.Template;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Editor.World.Template
 {
     public static class WorldTemplateAssetImporter
     {
-        private const string DefaultDatabaseAssetPath = "Assets/Data/WorldTemplates/WorldTemplateDatabase.asset";
         private static readonly JsonSerializerSettings JsonSettings = new()
         {
             MissingMemberHandling = MissingMemberHandling.Ignore,
@@ -48,7 +48,9 @@ namespace JamUnity.Editor.World.Template
                     return false;
                 }
 
-                string inputPath = database.WorldTemplateAssetPath;
+                string configuredPath = database.WorldTemplateAssetPath;
+                string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
+                string inputPath = AssetEditorUtil.ResolveProjectPath(projectRoot, configuredPath);
                 if (string.IsNullOrWhiteSpace(inputPath))
                 {
                     message = "World template asset path is empty.";
@@ -61,10 +63,10 @@ namespace JamUnity.Editor.World.Template
                     return false;
                 }
 
-                WorldTemplateAssetDto root;
+                SharedGen.WorldTemplatesRootDto root;
                 try
                 {
-                    root = JsonConvert.DeserializeObject<WorldTemplateAssetDto>(File.ReadAllText(inputPath), JsonSettings);
+                    root = JsonConvert.DeserializeObject<SharedGen.WorldTemplatesRootDto>(File.ReadAllText(inputPath), JsonSettings);
                 }
                 catch (Exception ex)
                 {
@@ -89,7 +91,7 @@ namespace JamUnity.Editor.World.Template
                     (asset, name, dto) =>
                     {
                         asset.AssetName = name;
-                        WorldTemplateDto normalized = dto ?? new WorldTemplateDto();
+                        SharedGen.WorldTemplateDto normalized = dto ?? new SharedGen.WorldTemplateDto();
                         ulong expectedTemplateKey = JamUnity.Core.Util.StableKey.MakeStableKey(name);
                         if (normalized.templateKey != 0 && normalized.templateKey != expectedTemplateKey)
                         {
@@ -155,7 +157,7 @@ namespace JamUnity.Editor.World.Template
             WorldTemplateDatabase database = GetSelectedOrDefaultDatabase();
             if (database == null)
             {
-                message = $"WorldTemplateDatabase asset not found at '{DefaultDatabaseAssetPath}'.";
+                message = $"WorldTemplateDatabase asset not found at '{WorldTemplateDatabase.DatabaseAssetPath}'.";
                 return false;
             }
 
@@ -177,7 +179,7 @@ namespace JamUnity.Editor.World.Template
             if (Selection.activeObject is WorldTemplateDatabase selected)
                 return selected;
 
-            return AssetDatabase.LoadAssetAtPath<WorldTemplateDatabase>(DefaultDatabaseAssetPath);
+            return AssetDatabase.LoadAssetAtPath<WorldTemplateDatabase>(WorldTemplateDatabase.DatabaseAssetPath);
         }
 
         public static WorldTemplateDatabase GetOrCreateSelectedDatabase()
@@ -186,9 +188,10 @@ namespace JamUnity.Editor.World.Template
             if (database != null)
                 return database;
 
-            AssetEditorUtil.EnsureFolderHierarchy("Assets/Data/WorldTemplates");
+            string directory = System.IO.Path.GetDirectoryName(WorldTemplateDatabase.DatabaseAssetPath);
+            AssetEditorUtil.EnsureFolderHierarchy(directory);
             database = ScriptableObject.CreateInstance<WorldTemplateDatabase>();
-            AssetDatabase.CreateAsset(database, DefaultDatabaseAssetPath);
+            AssetDatabase.CreateAsset(database, WorldTemplateDatabase.DatabaseAssetPath);
             AssetDatabase.SaveAssets();
             return database;
         }

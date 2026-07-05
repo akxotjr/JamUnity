@@ -8,6 +8,22 @@ namespace JamUnity.Core.Input
     public class InputAdapter : MonoBehaviour
     {
         [SerializeField] private Transform yawSource;
+
+        private void Awake()
+        {
+            CacheDependencies();
+        }
+
+        private void OnValidate()
+        {
+            CacheDependencies();
+        }
+
+        private void CacheDependencies()
+        {
+            if (yawSource == null)
+                yawSource = transform;
+        }
     
         public CoreNative.InputCommand BuildCommand(uint commandEpoch, float deltaTime)
         {
@@ -30,10 +46,8 @@ namespace JamUnity.Core.Input
                 if (Keyboard.current.zKey.isPressed)            inputFlags |= (uint)CoreNative.eInputFlag.Prone;
             }
     
-            float facingYaw = yawSource != null
-                ? yawSource.eulerAngles.y * Mathf.Deg2Rad
-                : transform.eulerAngles.y * Mathf.Deg2Rad;
-    
+            float facingYaw = yawSource.eulerAngles.y * Mathf.Deg2Rad;
+
             return new CoreNative.InputCommand
             {
                 inputFlags   = inputFlags,
@@ -45,4 +59,3 @@ namespace JamUnity.Core.Input
     }
 
 } // namespace JamUnity.Core.Input
-

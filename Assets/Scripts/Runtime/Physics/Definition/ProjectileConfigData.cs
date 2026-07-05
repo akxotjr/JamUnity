@@ -1,11 +1,12 @@
 using UnityEngine;
 
 using JamUnity.Core.Data;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Physics.Definition
 {
     [CreateAssetMenu(menuName = "JamUnity/Physics/Projectile Config Data", fileName = "ProjectileConfigData")]
-    public sealed class ProjectileConfigData : AssetData<ProjectileConfigDto>
+    public sealed class ProjectileConfigData : AssetData<SharedGen.ProjectileConfigDto>
     {
         [SerializeField] private eProjectileKind        kind;
         [SerializeField] private eProjectileMotionModel motionModel;
@@ -14,29 +15,29 @@ namespace JamUnity.Physics.Definition
         [SerializeField] private eProjectileHitModel    hitModel;
         [SerializeField] private bool                   useShapeSweep   = true;
         [SerializeField] private bool                   fallbackRaycast = true;
-        [SerializeField] private FilterData           requestFd;
+        [SerializeField] private FilterData             requestFd;
         [SerializeField] private float                  maxRange        = 100f;
         [SerializeField] private float                  maxLifetime     = 5f;
 
-        public override ProjectileConfigDto ToDto()
+        public override SharedGen.ProjectileConfigDto ToDto()
         {
-            return new ProjectileConfigDto
+            return new SharedGen.ProjectileConfigDto
             {
-                kind   = kind,
-                motion = new ProjectileMotionConfigDto
+                kind = PhysicsGeneratedDtoAdapter.ToGeneratedProjectileKind(kind),
+                motion = new SharedGen.ProjectileMotionConfigDto
                 {
-                    model           = motionModel,
-                    initialVelocity = PhysicsDtoUtil.ToArray(initialVelocity),
+                    model           = PhysicsGeneratedDtoAdapter.ToGeneratedProjectileMotionModel(motionModel),
+                    initialVelocity = PhysicsGeneratedDtoAdapter.ToList(initialVelocity),
                     gravityScale    = gravityScale,
                 },
-                hit = new ProjectileHitConfigDto
+                hit = new SharedGen.ProjectileHitConfigDto
                 {
-                    model           = hitModel,
+                    model           = PhysicsGeneratedDtoAdapter.ToGeneratedProjectileHitModel(hitModel),
                     useShapeSweep   = useShapeSweep,
                     fallbackRaycast = fallbackRaycast,
-                    requestFd       = requestFd,
+                    requestFd       = PhysicsGeneratedDtoAdapter.ToQueryFilterDto(requestFd),
                 },
-                lifetime = new ProjectileLifetimeConfigDto
+                lifetime = new SharedGen.ProjectileLifetimeConfigDto
                 {
                     maxRange    = maxRange,
                     maxLifetime = maxLifetime,
@@ -44,24 +45,24 @@ namespace JamUnity.Physics.Definition
             };
         }
 
-        public override void FromDto(ProjectileConfigDto dto)
+        public override void FromDto(SharedGen.ProjectileConfigDto dto)
         {
             if (dto == null) return;
 
-            kind = dto.kind;
+            kind = PhysicsGeneratedDtoAdapter.ToRuntimeProjectileKind(dto.kind);
             if (dto.motion != null)
             {
-                motionModel     = dto.motion.model;
+                motionModel     = PhysicsGeneratedDtoAdapter.ToRuntimeProjectileMotionModel(dto.motion.model);
                 gravityScale    = dto.motion.gravityScale;
-                initialVelocity = PhysicsDtoUtil.ToVector3(dto.motion.initialVelocity);
+                initialVelocity = PhysicsGeneratedDtoAdapter.ToVector3(dto.motion.initialVelocity);
             }
 
             if (dto.hit != null)
             {
-                hitModel        = dto.hit.model;
+                hitModel        = PhysicsGeneratedDtoAdapter.ToRuntimeProjectileHitModel(dto.hit.model);
                 useShapeSweep   = dto.hit.useShapeSweep;
                 fallbackRaycast = dto.hit.fallbackRaycast;
-                requestFd       = dto.hit.requestFd;
+                requestFd       = PhysicsGeneratedDtoAdapter.ToFilterData(dto.hit.requestFd);
             }
 
             if (dto.lifetime != null)

@@ -11,10 +11,11 @@ namespace JamUnity.World.Presentation
     [CreateAssetMenu(menuName = "JamUnity/World Presentation Database", fileName = "WorldPresentationDatabase")]
     public sealed class WorldPresentationDatabase : ListBackedDatabase<WorldPresentationDatabase.Entry>
     {
+        public const string DatabaseAssetPath = Core.Util.Path.WorldPresentationDatabaseAssetPath;
+
         [Serializable]
         public class PresentationBinding
         {
-            [FormerlySerializedAs("sceneName")]
             [SerializeField] protected string      presentationName;
             [SerializeField] protected WorldRoot worldRootPrefab;
     

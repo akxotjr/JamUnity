@@ -2,26 +2,37 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
 
 using JamUnity.Actor.Archetype;
 using JamUnity.Actor.Runtime;
+using JamUnity.Editor.Core;
 using JamUnity.Physics.Definition;
+using Newtonsoft.Json;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Editor.Actor.Archetype
 {
     public static class ActorArchetypeDatabaseImporter
     {
-        private const string DefaultDatabaseAssetPath = "Assets/Data/ActorArchetypeDatabase.asset";
-        private const string ArchetypeFolder = "Assets/Data/ActorArchetypes";
+    [MenuItem("Tools/JamUnity/Import/Actor Archetypes")]
+    public static void ImportActorArchetypesMenu()
+    {
+        ImportDefaultDatabase();
+    }
 
     [MenuItem("Tools/JamUnity/Import/Actor Archetype Database")]
     public static void ImportDefaultDatabase()
     {
         if (!TryImport(out string message))
             Debug.LogError(message);
+    }
+
+    [MenuItem("Tools/JamUnity/Validate/Actor Archetypes Import")]
+    public static void ValidateActorArchetypesImportMenu()
+    {
+        ValidateDefaultDatabase();
     }
 
     [MenuItem("Tools/JamUnity/Validate/Actor Archetype Database")]
@@ -57,42 +68,35 @@ namespace JamUnity.Editor.Actor.Archetype
             return false;
         }
 
-        if (!TryLoadRoot(database, out ActorArchetypeAssetDto root, out string inputPath, out List<string> errors))
+        if (!TryLoadRoot(database, out SharedGen.ActorArchetypesRootDto root, out string inputPath, out List<string> errors))
         {
             message = FormatMessage("Failed to sync actor archetype database from shared.", errors);
             return false;
         }
 
-        Dictionary<string, ActorArchetypeData> assetsByName = LoadArchetypesByName();
         List<ActorArchetypeData> synced = new(root.archetypes.Count);
         List<string> warnings = new();
 
-        foreach (KeyValuePair<string, ActorArchetypeDto> pair in root.archetypes)
+        foreach (KeyValuePair<string, SharedGen.ActorArchetypeDto> pair in root.archetypes)
         {
             string archetypeName = pair.Key?.Trim() ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(archetypeName))
+            SharedGen.ActorArchetypeDto sharedDto = pair.Value;
+            if (!ValidateSharedEntry(archetypeName, sharedDto, warnings))
+                continue;
+
+            ActorTemplateData template = ResolvePhysicsTemplate(archetypeName, sharedDto, warnings);
+            ActorArchetypeData asset = LoadOrCreateArchetypeAsset(archetypeName);
+            if (asset == null)
             {
-                warnings.Add("Shared actor archetypes contains an empty map key.");
+                warnings.Add($"[{archetypeName}] ActorArchetypeData asset could not be created.");
                 continue;
             }
 
-            if (!assetsByName.TryGetValue(archetypeName, out ActorArchetypeData asset) || asset == null)
-            {
-                warnings.Add($"[{archetypeName}] ActorArchetypeData asset could not be resolved.");
-                continue;
-            }
+            asset.SetArchetypeName(archetypeName);
+            asset.FromDto(sharedDto);
+            EditorUtility.SetDirty(asset);
 
-            ActorArchetypeDto sharedDto = NormalizeSharedDto(archetypeName, pair.Value, warnings);
-            ActorArchetypeDto localDto = asset.ToDto();
-            if (localDto == null)
-            {
-                warnings.Add($"[{archetypeName}] ActorArchetypeData could not produce a dto.");
-                continue;
-            }
-
-            if (!IsSharedMatch(localDto, sharedDto))
-                warnings.Add($"[{archetypeName}] local ActorArchetypeData does not match shared json row.");
-
+            ApplyPhysicsTemplateToPrefab(archetypeName, sharedDto, asset.ActorPrefab, template, warnings);
             synced.Add(asset);
         }
 
@@ -106,72 +110,12 @@ namespace JamUnity.Editor.Actor.Archetype
         return true;
     }
 
-    public static bool TrySave(out string message)
-    {
-        ActorArchetypeDatabase database = GetSelectedOrDefaultDatabase();
-        if (database == null)
-        {
-            message = $"ActorArchetypeDatabase asset not found at '{DefaultDatabaseAssetPath}'.";
-            return false;
-        }
-
-        return TrySave(database, out message);
-    }
-
-    public static bool TrySave(ActorArchetypeDatabase database, out string message)
-    {
-        message = string.Empty;
-        if (database == null)
-        {
-            message = "ActorArchetypeDatabase is null.";
-            return false;
-        }
-
-        if (!database.TryBuildSharedRows(out Dictionary<string, ActorArchetypeDto> rows, out List<string> errors))
-        {
-            message = FormatMessage("Failed to write actor archetype database to shared.", errors);
-            return false;
-        }
-
-        List<string> keyMismatches = new();
-        Dictionary<string, ActorArchetypeDto> normalizedRows = NormalizeSharedRows(rows, keyMismatches);
-        if (keyMismatches.Count > 0
-            && !ConfirmKeyRewrite("Actor Archetype Export", keyMismatches))
-        {
-            message = "Actor archetype export cancelled by user.";
-            return false;
-        }
-
-        try
-        {
-            string outputPath = ResolveSharedDataPath(database.SharedDataPath);
-            string directory = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrWhiteSpace(directory) && !Directory.Exists(directory))
-                Directory.CreateDirectory(directory);
-
-            ActorArchetypeAssetDto root = new()
-            {
-                version = database.SharedDataVersion > 0 ? database.SharedDataVersion : 1,
-                archetypes = normalizedRows
-            };
-
-            string json = JsonConvert.SerializeObject(root, Formatting.Indented);
-            File.WriteAllText(outputPath, json);
-            return true;
-        }
-        catch (Exception e)
-        {
-            message = $"Failed to save actor archetypes json: {e.Message}";
-            return false;
-        }
-    }
-
     public static bool TryValidate(out string message)
     {
         ActorArchetypeDatabase database = GetSelectedOrDefaultDatabase();
         if (database == null)
         {
-            message = $"ActorArchetypeDatabase asset not found at '{DefaultDatabaseAssetPath}'.";
+            message = $"ActorArchetypeDatabase asset not found at '{ActorArchetypeDatabase.DatabaseAssetPath}'.";
             return false;
         }
 
@@ -188,20 +132,7 @@ namespace JamUnity.Editor.Actor.Archetype
         }
 
         List<string> errors = new();
-        database.TryValidateEntries(out List<string> sharedErrors);
-        errors.AddRange(sharedErrors);
-        if (database.TryBuildSharedRows(out Dictionary<string, ActorArchetypeDto> rows, out List<string> buildErrors))
-        {
-            List<string> keyMismatches = new();
-            NormalizeSharedRows(rows, keyMismatches);
-            errors.AddRange(keyMismatches);
-        }
-        else
-        {
-            errors.AddRange(buildErrors);
-        }
         ValidateSharedSync(database, errors);
-        ValidatePrefabBindings(database, errors);
 
         if (errors.Count == 0)
         {
@@ -218,7 +149,7 @@ namespace JamUnity.Editor.Actor.Archetype
         if (Selection.activeObject is ActorArchetypeDatabase selected)
             return selected;
 
-        return AssetDatabase.LoadAssetAtPath<ActorArchetypeDatabase>(DefaultDatabaseAssetPath);
+        return AssetDatabase.LoadAssetAtPath<ActorArchetypeDatabase>(ActorArchetypeDatabase.DatabaseAssetPath);
     }
 
     public static ActorArchetypeDatabase GetOrCreateSelectedDatabase()
@@ -227,19 +158,19 @@ namespace JamUnity.Editor.Actor.Archetype
         if (database != null)
             return database;
 
-        string directory = Path.GetDirectoryName(DefaultDatabaseAssetPath);
+        string directory = Path.GetDirectoryName(ActorArchetypeDatabase.DatabaseAssetPath);
         if (!string.IsNullOrWhiteSpace(directory) && !AssetDatabase.IsValidFolder(directory))
             EnsureFolders(directory);
 
         database = ScriptableObject.CreateInstance<ActorArchetypeDatabase>();
-        AssetDatabase.CreateAsset(database, DefaultDatabaseAssetPath);
+        AssetDatabase.CreateAsset(database, ActorArchetypeDatabase.DatabaseAssetPath);
         AssetDatabase.SaveAssets();
         return database;
     }
 
     private static void ValidateSharedSync(ActorArchetypeDatabase database, List<string> errors)
     {
-        if (!TryLoadRoot(database, out ActorArchetypeAssetDto root, out _, out List<string> loadErrors))
+        if (!TryLoadRoot(database, out SharedGen.ActorArchetypesRootDto root, out _, out List<string> loadErrors))
         {
             errors.AddRange(loadErrors);
             return;
@@ -256,20 +187,25 @@ namespace JamUnity.Editor.Actor.Archetype
                 localByName[name] = archetype;
         }
 
-        foreach (KeyValuePair<string, ActorArchetypeDto> pair in root.archetypes)
+        foreach (KeyValuePair<string, SharedGen.ActorArchetypeDto> pair in root.archetypes)
         {
             string name = pair.Key?.Trim() ?? string.Empty;
+            SharedGen.ActorArchetypeDto sharedDto = pair.Value;
+            if (!ValidateSharedEntry(name, sharedDto, errors))
+                continue;
+
             if (!localByName.TryGetValue(name, out ActorArchetypeData archetype) || archetype == null)
             {
                 errors.Add($"[{name}] exists in shared json but not in ActorArchetypeDatabase.");
                 continue;
             }
 
-            ActorArchetypeDto localDto = archetype.ToDto();
-            ActorArchetypeDto sharedDto = NormalizeSharedDto(name, pair.Value, errors);
+            SharedGen.ActorArchetypeDto localDto = archetype.ToDto();
             if (!IsSharedMatch(localDto, sharedDto))
                 errors.Add($"[{name}] local ActorArchetypeData does not match shared json row.");
 
+            ActorTemplateData template = ResolvePhysicsTemplate(name, sharedDto, errors);
+            ValidatePrefabPhysicsOwner(name, sharedDto, archetype.ActorPrefab, template, errors);
             localByName.Remove(name);
         }
 
@@ -277,67 +213,7 @@ namespace JamUnity.Editor.Actor.Archetype
             errors.Add($"[{pair.Key}] exists in ActorArchetypeDatabase but not in shared json.");
     }
 
-    private static void ValidatePrefabBindings(ActorArchetypeDatabase database, List<string> errors)
-    {
-        foreach (ActorArchetypeData archetype in database.Archetypes)
-        {
-            if (archetype == null)
-            {
-                errors.Add("ActorArchetypeDatabase contains a null entry.");
-                continue;
-            }
-
-            string label = archetype.AssetName?.Trim() ?? "<unnamed>";
-            ActorArchetypeDto dto = archetype.ToDto();
-            if (dto == null)
-            {
-                errors.Add($"[{label}] ActorArchetypeData could not produce a dto.");
-                continue;
-            }
-
-            if (archetype.ActorPrefab == null)
-            {
-                errors.Add($"[{label}] ActorPrefab is not assigned.");
-                continue;
-            }
-
-            if (archetype.ActorPrefab.GetComponent<ActorRootMarker>() == null)
-                errors.Add($"[{label}] ActorPrefab is missing ActorRootMarker.");
-
-            if (archetype.ActorPrefab.GetComponent<ActorRootMarker>() == null)
-                errors.Add($"[{label}] ActorPrefab is missing ActorRootMarker.");
-
-            ActorPhysicalMarker physical = archetype.ActorPrefab.GetComponentInChildren<ActorPhysicalMarker>(true);
-            bool requiresPhysical = !string.IsNullOrWhiteSpace(dto.physicsPrefab) && dto.physicsPrefabKey != 0;
-            if (!requiresPhysical)
-            {
-                if (physical != null)
-                    errors.Add($"[{label}] shared data has no physics prefab, so ActorPrefab must not contain a Physical part.");
-                continue;
-            }
-
-            if (physical == null)
-            {
-                errors.Add($"[{label}] ActorPrefab is missing ActorPhysicalMarker.");
-                continue;
-            }
-
-            PhysicsPrefabAuthoring physicsAuthoring = physical.GetComponent<PhysicsPrefabAuthoring>();
-            if (physicsAuthoring == null)
-            {
-                errors.Add($"[{label}] Physical child is missing PhysicsPrefabAuthoring.");
-                continue;
-            }
-
-            if (!string.Equals(physicsAuthoring.TemplateName?.Trim() ?? string.Empty, dto.physicsPrefab, StringComparison.Ordinal))
-                errors.Add($"[{label}] Physical template name does not match physics_prefab.");
-
-            if (physicsAuthoring.TemplateKey != dto.physicsPrefabKey)
-                errors.Add($"[{label}] Physical template key does not match physics_prefab_key.");
-        }
-    }
-
-    private static bool TryLoadRoot(ActorArchetypeDatabase database, out ActorArchetypeAssetDto root, out string inputPath, out List<string> errors)
+    private static bool TryLoadRoot(ActorArchetypeDatabase database, out SharedGen.ActorArchetypesRootDto root, out string inputPath, out List<string> errors)
     {
         root = null;
         errors = new List<string>();
@@ -351,7 +227,7 @@ namespace JamUnity.Editor.Actor.Archetype
 
         try
         {
-            root = JsonConvert.DeserializeObject<ActorArchetypeAssetDto>(File.ReadAllText(inputPath));
+            root = JsonConvert.DeserializeObject<SharedGen.ActorArchetypesRootDto>(File.ReadAllText(inputPath));
         }
         catch (Exception e)
         {
@@ -368,91 +244,158 @@ namespace JamUnity.Editor.Actor.Archetype
         return true;
     }
 
-    private static Dictionary<string, ActorArchetypeData> LoadArchetypesByName()
+    private static ActorArchetypeData LoadOrCreateArchetypeAsset(string archetypeName)
     {
-        Dictionary<string, ActorArchetypeData> result = new(StringComparer.Ordinal);
-        string[] guids = AssetDatabase.FindAssets("t:ActorArchetypeData", new[] { ArchetypeFolder });
-        for (int i = 0; i < guids.Length; ++i)
-        {
-            string path = AssetDatabase.GUIDToAssetPath(guids[i]);
-            ActorArchetypeData asset = AssetDatabase.LoadAssetAtPath<ActorArchetypeData>(path);
-            if (asset == null)
-                continue;
-
-            string name = asset.AssetName?.Trim() ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(name))
-                continue;
-
-            result[name] = asset;
-        }
-
-        return result;
+        return AssetEditorUtil.LoadOrCreateNamedAsset<ActorArchetypeData>(ActorArchetypeDatabase.ActorArchetypeDataRoot, archetypeName);
     }
 
-    private static bool IsSharedMatch(ActorArchetypeDto lhs, ActorArchetypeDto rhs)
+    private static bool ValidateSharedEntry(string archetypeName, SharedGen.ActorArchetypeDto dto, List<string> warnings)
+    {
+        if (dto == null)
+        {
+            warnings.Add($"[{archetypeName}] entry is null.");
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(archetypeName))
+        {
+            warnings.Add("Shared actor archetypes contains an empty map key.");
+            return false;
+        }
+
+        if (dto.archetypeKey == 0)
+        {
+            warnings.Add($"[{archetypeName}] archetype_key is invalid.");
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(dto.physicsArchetype) && dto.physicsArchetypeKey == 0)
+            warnings.Add($"[{archetypeName}] physics_archetype is set but physics_archetype_key is 0.");
+
+        if (string.IsNullOrWhiteSpace(dto.physicsArchetype) && dto.physicsArchetypeKey != 0)
+            warnings.Add($"[{archetypeName}] physics_archetype_key is set but physics_archetype is empty.");
+
+        return true;
+    }
+
+    private static ActorTemplateData ResolvePhysicsTemplate(string archetypeName, SharedGen.ActorArchetypeDto dto, List<string> warnings)
+    {
+        string templateName = dto.physicsArchetype?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(templateName))
+            return null;
+
+        ActorTemplateData template = ResolvePhysicsTemplateByName(templateName);
+        if (template == null)
+        {
+            warnings.Add($"[{archetypeName}] physics template '{templateName}' could not be resolved.");
+            return null;
+        }
+
+        if (dto.physicsArchetypeKey != 0 && template.AssetKey != dto.physicsArchetypeKey)
+            warnings.Add($"[{archetypeName}] physics template key mismatch. json={dto.physicsArchetypeKey}, resolved={template.AssetKey}.");
+
+        return template;
+    }
+
+    private static ActorTemplateData ResolvePhysicsTemplateByName(string templateName)
+    {
+        PhysicsAssetDatabase physicsDatabase = AssetDatabase.LoadAssetAtPath<PhysicsAssetDatabase>(PhysicsAssetDatabase.DatabaseAssetPath);
+        if (physicsDatabase != null)
+        {
+            for (int i = 0; i < physicsDatabase.Templates.Count; ++i)
+            {
+                ActorTemplateData template = physicsDatabase.Templates[i];
+                if (template != null && string.Equals(template.AssetName?.Trim(), templateName, StringComparison.Ordinal))
+                    return template;
+            }
+        }
+
+        string[] templateGuids = AssetDatabase.FindAssets($"{templateName} t:ActorTemplateData", new[] { "Assets/Data/Physics/Templates" });
+        for (int i = 0; i < templateGuids.Length; ++i)
+        {
+            string assetPath = AssetDatabase.GUIDToAssetPath(templateGuids[i]);
+            ActorTemplateData template = AssetDatabase.LoadAssetAtPath<ActorTemplateData>(assetPath);
+            if (template != null && string.Equals(template.AssetName?.Trim(), templateName, StringComparison.Ordinal))
+                return template;
+        }
+
+        return null;
+    }
+
+    private static void ValidatePrefabPhysicsOwner(string archetypeName, SharedGen.ActorArchetypeDto dto, GameObject actorPrefab, ActorTemplateData template, List<string> warnings)
+    {
+        bool requiresPhysical = !string.IsNullOrWhiteSpace(dto.physicsArchetype) || dto.physicsArchetypeKey != 0;
+        if (!requiresPhysical)
+            return;
+
+        if (actorPrefab == null)
+        {
+            warnings.Add($"[{archetypeName}] archetype asset has no ActorRoot binding, so physics template ownership could not be validated.");
+            return;
+        }
+
+        ActorPhysicalMarker physicalMarker = actorPrefab.GetComponentInChildren<ActorPhysicalMarker>(true);
+        if (physicalMarker == null)
+        {
+            warnings.Add($"[{archetypeName}] ActorRoot is missing ActorPhysicalMarker.");
+            return;
+        }
+
+        PhysicsPrefabAuthoring physicsAuthoring = physicalMarker.GetComponent<PhysicsPrefabAuthoring>();
+        if (physicsAuthoring == null)
+        {
+            warnings.Add($"[{archetypeName}] Physical part is missing PhysicsPrefabAuthoring.");
+            return;
+        }
+
+        if (template == null)
+            warnings.Add($"[{archetypeName}] physics template could not be applied because the resolved template asset is null.");
+    }
+
+    private static void ApplyPhysicsTemplateToPrefab(string archetypeName, SharedGen.ActorArchetypeDto dto, GameObject actorPrefab, ActorTemplateData template, List<string> warnings)
+    {
+        if (actorPrefab == null)
+        {
+            if (!string.IsNullOrWhiteSpace(dto.physicsArchetype) || dto.physicsArchetypeKey != 0)
+                warnings.Add($"[{archetypeName}] archetype asset has no ActorRoot binding, so physics template could not be applied.");
+            return;
+        }
+
+        ActorPhysicalMarker physicalMarker = actorPrefab.GetComponentInChildren<ActorPhysicalMarker>(true);
+        bool requiresPhysical = !string.IsNullOrWhiteSpace(dto.physicsArchetype) || dto.physicsArchetypeKey != 0;
+        if (physicalMarker == null)
+        {
+            if (requiresPhysical)
+                warnings.Add($"[{archetypeName}] ActorRoot is missing ActorPhysicalMarker, so physics template could not be applied.");
+            return;
+        }
+
+        PhysicsPrefabAuthoring physicsAuthoring = physicalMarker.GetComponent<PhysicsPrefabAuthoring>();
+        if (physicsAuthoring == null)
+        {
+            if (requiresPhysical)
+                warnings.Add($"[{archetypeName}] Physical part is missing PhysicsPrefabAuthoring, so physics template could not be applied.");
+            return;
+        }
+
+        physicsAuthoring.SetTemplate(template);
+        EditorUtility.SetDirty(physicsAuthoring);
+    }
+
+    private static bool IsSharedMatch(SharedGen.ActorArchetypeDto lhs, SharedGen.ActorArchetypeDto rhs)
     {
         if (lhs == null || rhs == null)
             return false;
 
         return lhs.archetypeKey == rhs.archetypeKey
-            && lhs.physicsPrefabKey == rhs.physicsPrefabKey
-            && string.Equals(lhs.physicsPrefab?.Trim() ?? string.Empty, rhs.physicsPrefab?.Trim() ?? string.Empty, StringComparison.Ordinal);
-    }
-
-    private static Dictionary<string, ActorArchetypeDto> NormalizeSharedRows(
-        Dictionary<string, ActorArchetypeDto> rows,
-        List<string> keyMismatches)
-    {
-        Dictionary<string, ActorArchetypeDto> normalized = new(rows.Count, StringComparer.Ordinal);
-        foreach (KeyValuePair<string, ActorArchetypeDto> pair in rows)
-            normalized[pair.Key] = NormalizeSharedDto(pair.Key, pair.Value, keyMismatches);
-
-        return normalized;
-    }
-
-    private static ActorArchetypeDto NormalizeSharedDto(string archetypeName, ActorArchetypeDto dto, List<string> keyMismatches)
-    {
-        ActorArchetypeDto normalized = dto ?? new ActorArchetypeDto();
-        ulong expectedArchetypeKey = ActorArchetypeData.MakeArchetypeKey(archetypeName);
-        if (normalized.archetypeKey != expectedArchetypeKey)
-            keyMismatches.Add($"[{archetypeName}] archetype_key json={normalized.archetypeKey}, expected={expectedArchetypeKey}");
-
-        normalized.archetypeKey = expectedArchetypeKey;
-
-        string physicsPrefabName = normalized.physicsPrefab?.Trim() ?? string.Empty;
-        ulong expectedPhysicsPrefabKey = !string.IsNullOrWhiteSpace(physicsPrefabName)
-            ? PhysicsAssetDatabase.MakeHandleKey(physicsPrefabName)
-            : 0;
-        if (normalized.physicsPrefabKey != expectedPhysicsPrefabKey)
-            keyMismatches.Add($"[{archetypeName}] physics_prefab_key json={normalized.physicsPrefabKey}, expected={expectedPhysicsPrefabKey}");
-
-        normalized.physicsPrefab = physicsPrefabName;
-        normalized.physicsPrefabKey = expectedPhysicsPrefabKey;
-        return normalized;
-    }
-
-    private static bool ConfirmKeyRewrite(string title, List<string> mismatches)
-    {
-        int previewCount = Mathf.Min(5, mismatches.Count);
-        List<string> preview = mismatches.GetRange(0, previewCount);
-        string message =
-            $"{mismatches.Count} key mismatch(es) were detected.\n\n" +
-            "Save will rewrite keys using the current asset names.\n\n" +
-            string.Join("\n", preview);
-
-        if (mismatches.Count > previewCount)
-            message += $"\n... and {mismatches.Count - previewCount} more";
-
-        return EditorUtility.DisplayDialog(title, message, "Rewrite And Save", "Cancel");
+            && lhs.physicsArchetypeKey == rhs.physicsArchetypeKey
+            && string.Equals(lhs.physicsArchetype?.Trim() ?? string.Empty, rhs.physicsArchetype?.Trim() ?? string.Empty, StringComparison.Ordinal);
     }
 
     private static string ResolveSharedDataPath(string configuredPath)
     {
-        if (Path.IsPathRooted(configuredPath))
-            return configuredPath;
-
         string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
-        return Path.GetFullPath(Path.Combine(projectRoot, configuredPath));
+        return AssetEditorUtil.ResolveProjectPath(projectRoot, configuredPath);
     }
 
     private static void EnsureFolders(string assetDirectory)

@@ -13,14 +13,9 @@ namespace JamUnity.World.Runtime
 
     public enum eWorldTickMode
     {
-        [EnumMember(Value = "unknown")]
-        Unknown = 0,
-
-        [EnumMember(Value = "fixed")]
+        None = 0,
         Fixed = 1,
-
-        [EnumMember(Value = "variable")]
-        Variable = 2,
+        OnDemand = 2,
     }
 
     public enum eWorldRoutePolicy

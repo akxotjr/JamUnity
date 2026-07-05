@@ -1,10 +1,10 @@
 ﻿namespace JamUnity.Physics.Definition
 {
-    public class FileterData
+    public class FilterData
     {
-        public int world0;
-        public int world1;
-        public int world2;
-        public int world3;
+        public uint word0 ;
+        public uint word1;
+        public uint word2;
+        public uint word3;
     }
 }

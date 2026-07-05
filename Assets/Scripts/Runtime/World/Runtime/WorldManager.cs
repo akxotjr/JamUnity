@@ -4,6 +4,7 @@ using UnityEngine;
 using JamUnity.Actor.Archetype;
 using JamUnity.Actor.Runtime;
 using JamUnity.Client.Catalog;
+using JamUnity.Core.Util;
 using JamUnity.Physics.Definition;
 using JamUnity.World.Archetype;
 using JamUnity.World.Presentation;
@@ -15,6 +16,8 @@ namespace JamUnity.World.Runtime
     [AddComponentMenu("JamUnity/Runtime/World Manager")]
     public class WorldManager : MonoBehaviour
     {
+        public const string DefaultSharedDataCatalogPath = Path.SharedDataCatalogPath;
+
         public readonly struct WorldSwitchContext
         {
             public readonly ulong LocalWorldId;
@@ -86,7 +89,7 @@ namespace JamUnity.World.Runtime
         [SerializeField] private Transform worldPresentationRoot;
     
         [Header("Shared Data")]
-        [SerializeField] private string                        sharedDataCatalogAssetPath;
+        [SerializeField] private string                        sharedDataCatalogAssetPath = DefaultSharedDataCatalogPath;
         [SerializeField] private WorldTemplateDatabase         worldTemplateDatabase;
         [SerializeField] private WorldArchetypeDatabase        worldArchetypeDatabase;
         [SerializeField] private WorldPresentationDatabase     worldPresentationDatabase;
@@ -120,11 +123,24 @@ namespace JamUnity.World.Runtime
         public ActorArchetypeDatabaseCatalog    ActorArchetypeDatabaseCatalog => actorArchetypeDatabaseCatalog;
         public PhysicsAssetDatabaseCatalog      PhysicsAssetDatabaseCatalog => physicsAssetDatabaseCatalog;
         public string   SharedDataCatalogAssetPath => sharedDataCatalogAssetPath?.Trim() ?? string.Empty;
+        public string   ResolvedSharedDataCatalogAssetPath => Path.ResolveProjectPath(SharedDataCatalogAssetPath);
         public string   WorldTemplateAssetPath => worldTemplateDatabase != null ? worldTemplateDatabase.WorldTemplateAssetPath : string.Empty;
+        public string   ResolvedWorldTemplateAssetPath => worldTemplateDatabase != null ? worldTemplateDatabase.ResolvedWorldTemplateAssetPath : string.Empty;
         public string   WorldArchetypesAssetPath => worldArchetypeDatabase != null ? worldArchetypeDatabase.WorldArchetypesAssetPath : string.Empty;
+        public string   ResolvedWorldArchetypesAssetPath => worldArchetypeDatabase != null ? worldArchetypeDatabase.ResolvedWorldArchetypesAssetPath : string.Empty;
         public int      SharedWorldAssetVersion => worldTemplateDatabase != null ? worldTemplateDatabase.Version : 1;
         public IReadOnlyList<WorldTemplateData> SharedWorlds => worldTemplateDatabase != null ? worldTemplateDatabase.Entries : EmptySharedWorlds;
         public IReadOnlyList<WorldArchetypeData> SharedWorldArchetypes => worldArchetypeDatabase != null ? worldArchetypeDatabase.Entries : EmptyWorldArchetypes;
+
+        private void Awake()
+        {
+            CacheDependencies();
+        }
+
+        private void OnValidate()
+        {
+            CacheDependencies();
+        }
     
         public bool TryGetActiveWorldRoot(out WorldRoot worldRoot)
         {
@@ -175,12 +191,30 @@ namespace JamUnity.World.Runtime
             UnloadActiveWorldPresentationInternal();
         }
 
+        private void CacheDependencies()
+        {
+            if (worldPresentationRoot == null)
+                worldPresentationRoot = transform;
+
+            AssignDefaultAssets();
+        }
+
+        private void AssignDefaultAssets()
+        {
+#if UNITY_EDITOR
+            worldTemplateDatabase ??= UnityEditor.AssetDatabase.LoadAssetAtPath<WorldTemplateDatabase>(Path.WorldTemplateDatabaseAssetPath);
+            worldArchetypeDatabase ??= UnityEditor.AssetDatabase.LoadAssetAtPath<WorldArchetypeDatabase>(Path.WorldArchetypeDatabaseAssetPath);
+            worldPresentationDatabase ??= UnityEditor.AssetDatabase.LoadAssetAtPath<WorldPresentationDatabase>(Path.WorldPresentationDatabaseAssetPath);
+            actorArchetypeDatabaseCatalog ??= UnityEditor.AssetDatabase.LoadAssetAtPath<ActorArchetypeDatabaseCatalog>(Path.ActorArchetypeDatabaseCatalogAssetPath);
+            physicsAssetDatabaseCatalog ??= UnityEditor.AssetDatabase.LoadAssetAtPath<PhysicsAssetDatabaseCatalog>(Path.PhysicsAssetDatabaseCatalogAssetPath);
+#endif
+        }
+
         private void ReplaceWorldPresentation(string presentationName, WorldRoot worldRootPrefab)
         {
             UnloadActiveWorldPresentationInternal();
 
-            Transform parent = worldPresentationRoot != null ? worldPresentationRoot : transform;
-            WorldRoot instance = Instantiate(worldRootPrefab, parent, false);
+            WorldRoot instance = Instantiate(worldRootPrefab, worldPresentationRoot, false);
             instance.name = worldRootPrefab.name;
 
             activeWorldRoot = instance;
@@ -332,8 +366,7 @@ namespace JamUnity.World.Runtime
 
             UnloadActiveWorldPresentationInternal();
 
-            Transform parent = worldPresentationRoot != null ? worldPresentationRoot : transform;
-            WorldRoot instance = Instantiate(resolved.WorldRootPrefab, parent, false);
+            WorldRoot instance = Instantiate(resolved.WorldRootPrefab, worldPresentationRoot, false);
             instance.name = resolved.WorldRootPrefab.name;
 
             ActorManager actorManager = instance.ActorManager;
@@ -362,11 +395,7 @@ namespace JamUnity.World.Runtime
             if (string.IsNullOrWhiteSpace(activePresentationName))
                 return null;
     
-            Transform searchRoot = worldPresentationRoot != null ? worldPresentationRoot : transform;
-            if (searchRoot == null)
-                return null;
-    
-            activeWorldRoot = searchRoot.GetComponentInChildren<WorldRoot>(true);
+            activeWorldRoot = worldPresentationRoot.GetComponentInChildren<WorldRoot>(true);
             return activeWorldRoot;
         }
 

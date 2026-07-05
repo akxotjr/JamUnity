@@ -14,9 +14,9 @@ namespace JamUnity.Editor.World.Archetype
     [CustomEditor(typeof(WorldArchetypeDatabase))]
     public sealed class WorldArchetypeDatabaseEditor : UnityEditor.Editor
     {
-        private const string DefaultWorldPresentationDatabasePath = "Assets/Data/WorldPresentationDatabase.asset";
-        private const string DefaultActorArchetypeDatabaseCatalogPath = "Assets/Data/ActorArchetypeDatabaseCatalog.asset";
-        private const string DefaultPhysicsAssetDatabaseCatalogPath = "Assets/Data/PhysicsAssetDatabaseCatalog.asset";
+        private const string DefaultWorldPresentationDatabasePath = JamUnity.Core.Util.Path.WorldPresentationDatabaseAssetPath;
+        private const string DefaultActorArchetypeDatabaseCatalogPath = JamUnity.Core.Util.Path.ActorArchetypeDatabaseCatalogAssetPath;
+        private const string DefaultPhysicsAssetDatabaseCatalogPath = JamUnity.Core.Util.Path.PhysicsAssetDatabaseCatalogAssetPath;
 
         private SerializedProperty worldArchetypesAssetPathProp;
         private SerializedProperty versionProp;
@@ -51,9 +51,13 @@ namespace JamUnity.Editor.World.Archetype
         private void DrawConfiguration()
         {
             EditorGUILayout.LabelField("Configuration", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(worldArchetypesAssetPathProp, new GUIContent("World Archetypes Asset Path"));
+            EditorGUILayout.PropertyField(worldArchetypesAssetPathProp, new GUIContent("Shared Data Path"));
             using (new EditorGUI.DisabledScope(true))
+            {
+                EditorGUILayout.TextField("Database Asset Path", WorldArchetypeDatabase.DatabaseAssetPath);
+                EditorGUILayout.TextField("Asset Data Root", WorldArchetypeDatabase.WorldArchetypeDataRoot);
                 EditorGUILayout.PropertyField(versionProp, new GUIContent("Version"));
+            }
             EditorGUILayout.Space();
         }
 

@@ -8,7 +8,7 @@ namespace JamUnity.Editor.Physics.Definition
     [CustomEditor(typeof(PhysicsAssetDatabase))]
     public sealed class PhysicsAssetDatabaseEditor : UnityEditor.Editor
     {
-        private SerializedProperty exportRelativePathProp;
+        private SerializedProperty sharedDataPathProp;
         private SerializedProperty versionProp;
         private SerializedProperty materialsProp;
         private SerializedProperty meshesProp;
@@ -32,7 +32,7 @@ namespace JamUnity.Editor.Physics.Definition
 
         private void OnEnable()
         {
-            exportRelativePathProp      = serializedObject.FindProperty("exportRelativePath");
+            sharedDataPathProp          = serializedObject.FindProperty("sharedDataPath");
             versionProp                 = serializedObject.FindProperty("version");
             materialsProp               = serializedObject.FindProperty("materials");
             meshesProp                  = serializedObject.FindProperty("meshes");
@@ -73,9 +73,13 @@ namespace JamUnity.Editor.Physics.Definition
         private void DrawConfiguration()
         {
             EditorGUILayout.LabelField("Configuration", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(exportRelativePathProp, new GUIContent("Export Relative Path"));
+            EditorGUILayout.PropertyField(sharedDataPathProp, new GUIContent("Shared Data Path"));
             using (new EditorGUI.DisabledScope(true))
+            {
+                EditorGUILayout.TextField("Database Asset Path", PhysicsAssetDatabase.DatabaseAssetPath);
+                EditorGUILayout.TextField("Asset Data Root", PhysicsAssetDatabase.PhysicsDataRoot);
                 EditorGUILayout.PropertyField(versionProp, new GUIContent("Version"));
+            }
             EditorGUILayout.Space();
         }
 
@@ -212,7 +216,7 @@ namespace JamUnity.Editor.Physics.Definition
         {
             bool ok = asset.LoadFromJson(out message);
             if (ok)
-                message = $"Loaded physics asset from {asset.ResolveExportPath()}";
+                message = $"Loaded physics asset from {asset.ResolvedSharedDataPath}";
             return ok;
         }
 

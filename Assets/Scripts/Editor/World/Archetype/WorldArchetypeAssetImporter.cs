@@ -9,12 +9,12 @@ using JamUnity.Editor.Core;
 using JamUnity.Editor.World.Template;
 using JamUnity.World.Archetype;
 using JamUnity.World.Template;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Editor.World.Archetype
 {
     public static class WorldArchetypeAssetImporter
     {
-        private const string DefaultDatabaseAssetPath = "Assets/Data/WorldArchetypes/WorldArchetypeDatabase.asset";
         private static readonly JsonSerializerSettings JsonSettings = new()
         {
             MissingMemberHandling = MissingMemberHandling.Ignore,
@@ -52,7 +52,9 @@ namespace JamUnity.Editor.World.Archetype
                     return false;
                 }
 
-                string inputPath = database.WorldArchetypesAssetPath;
+                string configuredPath = database.WorldArchetypesAssetPath;
+                string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
+                string inputPath = AssetEditorUtil.ResolveProjectPath(projectRoot, configuredPath);
                 if (string.IsNullOrWhiteSpace(inputPath))
                 {
                     message = "World archetypes asset path is empty.";
@@ -65,10 +67,10 @@ namespace JamUnity.Editor.World.Archetype
                     return false;
                 }
 
-                WorldArchetypeAssetDto root;
+                SharedGen.WorldArchetypesRootDto root;
                 try
                 {
-                    root = JsonConvert.DeserializeObject<WorldArchetypeAssetDto>(File.ReadAllText(inputPath), JsonSettings);
+                    root = JsonConvert.DeserializeObject<SharedGen.WorldArchetypesRootDto>(File.ReadAllText(inputPath), JsonSettings);
                 }
                 catch (Exception ex)
                 {
@@ -87,9 +89,9 @@ namespace JamUnity.Editor.World.Archetype
                 List<WorldArchetypeData> imported = new();
                 Dictionary<string, WorldArchetypeData> seenNames = new(StringComparer.Ordinal);
 
-                foreach (KeyValuePair<string, WorldArchetypeDto> pair in root.worldArchetypes)
+                foreach (KeyValuePair<string, SharedGen.WorldArchetypeDto> pair in root.worldArchetypes)
                 {
-                    WorldArchetypeDto dto = pair.Value;
+                    SharedGen.WorldArchetypeDto dto = pair.Value;
                     string archetypeName = pair.Key?.Trim() ?? string.Empty;
                     if (string.IsNullOrWhiteSpace(archetypeName))
                     {
@@ -203,7 +205,7 @@ namespace JamUnity.Editor.World.Archetype
             WorldArchetypeDatabase database = GetSelectedOrDefaultDatabase();
             if (database == null)
             {
-                message = $"WorldArchetypeDatabase asset not found at '{DefaultDatabaseAssetPath}'.";
+                message = $"WorldArchetypeDatabase asset not found at '{WorldArchetypeDatabase.DatabaseAssetPath}'.";
                 return false;
             }
 
@@ -225,7 +227,7 @@ namespace JamUnity.Editor.World.Archetype
             if (Selection.activeObject is WorldArchetypeDatabase selected)
                 return selected;
 
-            return AssetDatabase.LoadAssetAtPath<WorldArchetypeDatabase>(DefaultDatabaseAssetPath);
+            return AssetDatabase.LoadAssetAtPath<WorldArchetypeDatabase>(WorldArchetypeDatabase.DatabaseAssetPath);
         }
 
         public static WorldArchetypeDatabase GetOrCreateSelectedDatabase()
@@ -234,12 +236,12 @@ namespace JamUnity.Editor.World.Archetype
             if (database != null)
                 return database;
 
-            AssetEditorUtil.EnsureFolderHierarchy("Assets/Data/WorldArchetypes");
+            string directory = System.IO.Path.GetDirectoryName(WorldArchetypeDatabase.DatabaseAssetPath);
+            AssetEditorUtil.EnsureFolderHierarchy(directory);
             database = ScriptableObject.CreateInstance<WorldArchetypeDatabase>();
-            AssetDatabase.CreateAsset(database, DefaultDatabaseAssetPath);
+            AssetDatabase.CreateAsset(database, WorldArchetypeDatabase.DatabaseAssetPath);
             AssetDatabase.SaveAssets();
             return database;
         }
-
     }
 } // namespace JamUnity.Editor.World.Archetype

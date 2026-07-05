@@ -3,13 +3,16 @@ using System.Collections.Generic;
 using UnityEngine;
 
 using JamUnity.Core.Data;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Actor.Archetype
 {
     [CreateAssetMenu(menuName = "JamUnity/Actor Archetype Database", fileName = "ActorArchetypeDatabase")]
     public sealed class ActorArchetypeDatabase : ListBackedDatabase<ActorArchetypeData>
     {
-        private const string DefaultSharedDataPath = "../Jam-dev/TestApp/Contents/actor_archetypes.json";
+        public const string DatabaseAssetPath = "Assets/Data/ActorArchetypeDatabase.asset";
+        public const string ActorArchetypeDataRoot = "Assets/Data/ActorArchetypes";
+        public const string DefaultSharedDataPath = Core.Util.Path.ActorArchetypesPath;
 
         [SerializeField] private string                     sharedDataPath      = DefaultSharedDataPath;
         [SerializeField] private int                        sharedDataVersion   = 1;
@@ -116,9 +119,9 @@ namespace JamUnity.Actor.Archetype
             return actorPrefab != null;
         }
 
-        public bool TryBuildSharedRows(out Dictionary<string, ActorArchetypeDto> rows, out List<string> errors)
+        public bool TryBuildSharedRows(out Dictionary<string, SharedGen.ActorArchetypeDto> rows, out List<string> errors)
         {
-            rows = new Dictionary<string, ActorArchetypeDto>(StringComparer.Ordinal);
+            rows = new Dictionary<string, SharedGen.ActorArchetypeDto>(StringComparer.Ordinal);
             if (!TryValidateEntries(out errors))
                 return false;
 
@@ -129,7 +132,7 @@ namespace JamUnity.Actor.Archetype
                     continue;
 
                 string name = archetype.AssetName?.Trim() ?? string.Empty;
-                ActorArchetypeDto dto = archetype.ToDto();
+                SharedGen.ActorArchetypeDto dto = archetype.ToDto();
                 if (dto == null)
                 {
                     errors.Add($"[{name}] failed to build dto from ActorArchetypeData.");
@@ -177,9 +180,9 @@ namespace JamUnity.Actor.Archetype
             }
         }
 
-        private static Dictionary<string, ActorArchetypeDto> BuildSortedSharedMap(Dictionary<string, ActorArchetypeDto> source)
+        private static Dictionary<string, SharedGen.ActorArchetypeDto> BuildSortedSharedMap(Dictionary<string, SharedGen.ActorArchetypeDto> source)
         {
-            var result = new Dictionary<string, ActorArchetypeDto>(source.Count, StringComparer.Ordinal);
+            var result = new Dictionary<string, SharedGen.ActorArchetypeDto>(source.Count, StringComparer.Ordinal);
             var names = new List<string>(source.Keys);
             names.Sort(StringComparer.Ordinal);
             for (int i = 0; i < names.Count; ++i)
@@ -189,4 +192,3 @@ namespace JamUnity.Actor.Archetype
     }
     
 } // namespace JamUnity.Actor.Archetype
-

@@ -6,9 +6,12 @@ using UnityEngine;
 namespace JamUnity.Core.Network
 {
     [DisallowMultipleComponent]
+    [RequireComponent(typeof(InputAdapter), typeof(WorldManager))]
     [AddComponentMenu("JamUnity/Runtime/Network Driver")]
     public class NetworkDriver : MonoBehaviour
     {
+        private const int MaxEventsPerFrame = 128;
+
         [Header("Connection")]
         [SerializeField] private string serverIp    = "127.0.0.1";
         [SerializeField] private ushort tcpPort     = 7777;
@@ -35,18 +38,31 @@ namespace JamUnity.Core.Network
         private uint _commandEpoch;
         private bool _nativeInitialized;
         private CoreNative.ActorState[] _actorBuffer = new CoreNative.ActorState[512];
-    
+
+        private void Awake()
+        {
+            CacheDependencies();
+        }
+
+        private void OnValidate()
+        {
+            CacheDependencies();
+        }
+
         private void Start()
         {
-            _inputAdapter = GetComponent<InputAdapter>();
-            _worldManager = GetComponent<WorldManager>();
-    
             if (_inputAdapter == null)
             {
-                Debug.LogError("InputAdapter is missing on ClientRoot");
+                Debug.LogError("InputAdapter is missing on the NetworkDriver GameObject.");
                 return;
             }
-    
+
+            if (_worldManager == null)
+            {
+                Debug.LogError("WorldManager is missing on the NetworkDriver GameObject.");
+                return;
+            }
+
             if (initializeOnStart)
                 InitializeNative();
         }
@@ -76,15 +92,24 @@ namespace JamUnity.Core.Network
             CoreNative.Shutdown();
             _nativeInitialized = false;
         }
-    
+
+        private void CacheDependencies()
+        {
+            if (_inputAdapter == null)
+                _inputAdapter = GetComponent<InputAdapter>();
+
+            if (_worldManager == null)
+                _worldManager = GetComponent<WorldManager>();
+        }
+
         private void InitializeNative()
         {
             if (!CoreNative.IsAvailable)
                 return;
     
-            string sharedDataCatalogAssetPath = _worldManager != null ? _worldManager.SharedDataCatalogAssetPath : string.Empty;
-            string worldTemplateAssetPath = _worldManager != null ? _worldManager.WorldTemplateAssetPath : string.Empty;
-            string worldArchetypeAssetPath = _worldManager != null ? _worldManager.WorldArchetypesAssetPath : string.Empty;
+            string sharedDataCatalogAssetPath = _worldManager != null ? _worldManager.ResolvedSharedDataCatalogAssetPath : string.Empty;
+            string worldTemplateAssetPath = _worldManager != null ? _worldManager.ResolvedWorldTemplateAssetPath : string.Empty;
+            string worldArchetypeAssetPath = _worldManager != null ? _worldManager.ResolvedWorldArchetypesAssetPath : string.Empty;
 
             if (string.IsNullOrWhiteSpace(sharedDataCatalogAssetPath))
             {
@@ -135,9 +160,10 @@ namespace JamUnity.Core.Network
     
         private void ConsumeNativeEvents()
         {
-            while (true)
+            EnsureWorldRuntimeBinding();
+
+            for (int processed = 0; processed < MaxEventsPerFrame; ++processed)
             {
-                EnsureWorldRuntimeBinding();
                 var eventType = CoreNative.PopEventType();
                 if (eventType == CoreNative.eEventType.None)
                     break;
@@ -161,12 +187,12 @@ namespace JamUnity.Core.Network
                         break;
     
                     case CoreNative.eEventType.ActorSpawned:
-                        if (_worldPresenter != null && CoreNative.ReadActorSpawnedEvent(out var spawned))
+                        if (CoreNative.ReadActorSpawnedEvent(out var spawned) && _worldPresenter != null)
                             _worldPresenter.OnActorSpawned(spawned);
                         break;
-    
+
                     case CoreNative.eEventType.ActorDespawned:
-                        if (_worldPresenter != null && CoreNative.ReadActorDespawnedEvent(out var despawned))
+                        if (CoreNative.ReadActorDespawnedEvent(out var despawned) && _worldPresenter != null)
                             _worldPresenter.OnActorDespawned(despawned);
                         break;
     

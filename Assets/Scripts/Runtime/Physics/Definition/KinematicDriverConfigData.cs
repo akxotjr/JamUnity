@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 
 using JamUnity.Core.Data;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Physics.Definition
 {
     [CreateAssetMenu(menuName = "JamUnity/Physics/Kinematic Driver Config Data", fileName = "KinematicDriverConfigData")]
-    public sealed class KinematicDriverConfigData : AssetData<KinematicDriverConfigDto>
+    public sealed class KinematicDriverConfigData : AssetData<SharedGen.KinematicDriverConfigDto>
     {
         [Serializable]
         public struct Waypoint
@@ -29,66 +30,48 @@ namespace JamUnity.Physics.Definition
             public Vector3 offset;
         }
 
-        [SerializeField] private bool                   computeDerivedVel = true;
-        [SerializeField] private bool                   carryRiders = true;
-        [SerializeField] private bool                   sweep = true;
-        [SerializeField] private float                  maxSpeed = 10f;
-        [SerializeField] private eKinematicSourceType   sourceType;
-        [SerializeField] private float                  speed = 1f;
-        [SerializeField] private float                  duration = 1f;
-        [SerializeField] private bool                   loop;
-        [SerializeField] private bool                   buildSegments;
-        [SerializeField] private bool                   useEaseProfile;
-        [SerializeField] private eKinematicEaseType     easeType;
-        [SerializeField] private float                  alpha = 1f;
-        [SerializeField] private eKinematicCurveType    curveType;
-        [SerializeField] private List<Waypoint>         waypoints = new();
-        [SerializeField] private List<Vector3>          controlPoints = new();
-        [SerializeField] private OrbitConfig            orbit;
-        [SerializeField] private FollowConfig           follow;
-        [SerializeField] private bool                   networkPoseComputeDerivedVelocity = true;
+        [SerializeField] private bool                 computeDerivedVel = true;
+        [SerializeField] private bool                 carryRiders = true;
+        [SerializeField] private bool                 sweep = true;
+        [SerializeField] private float                maxSpeed = 10f;
+        [SerializeField] private eKinematicSourceType sourceType;
+        [SerializeField] private float                speed = 1f;
+        [SerializeField] private float                duration = 1f;
+        [SerializeField] private bool                 loop;
+        [SerializeField] private bool                 buildSegments;
+        [SerializeField] private bool                 useEaseProfile;
+        [SerializeField] private eKinematicEaseType   easeType;
+        [SerializeField] private float                alpha = 1f;
+        [SerializeField] private eKinematicCurveType  curveType;
+        [SerializeField] private List<Waypoint>       waypoints = new();
+        [SerializeField] private List<Vector3>        controlPoints = new();
+        [SerializeField] private OrbitConfig          orbit;
+        [SerializeField] private FollowConfig         follow;
+        [SerializeField] private bool                 networkPoseComputeDerivedVelocity = true;
 
         public IReadOnlyList<Waypoint> Waypoints     => waypoints;
         public IReadOnlyList<Vector3>  ControlPoints => controlPoints;
 
-        public override KinematicDriverConfigDto ToDto()
+        public override SharedGen.KinematicDriverConfigDto ToDto()
         {
-            List<WaypointDto> waypointDtos = new();
-            for (int i = 0; i < waypoints.Count; ++i)
+            var source = CreateGeneratedSourceDto();
+            return new SharedGen.KinematicDriverConfigDto
             {
-                waypointDtos.Add(new WaypointDto
+                common = new SharedGen.KinematicCommonDto
                 {
-                    pose = new PoseDto
-                    {
-                        p = PhysicsDtoUtil.ToArray(waypoints[i].p),
-                        q = PhysicsDtoUtil.ToArray(Quaternion.identity),
-                    },
-                    pauseDuration = 0f,
-                });
-            }
-
-            List<float[]> controlPointDtos = new();
-            for (int i = 0; i < controlPoints.Count; ++i)
-                controlPointDtos.Add(PhysicsDtoUtil.ToArray(controlPoints[i]));
-
-            KinematicSourceDto source = CreateSourceDto(waypointDtos, controlPointDtos);
-
-            return new KinematicDriverConfigDto
-            {
-                common = new KinematicCommonDto
-                {
-                    computeDerivedVel = computeDerivedVel,
-                    carryRiders       = carryRiders,
-                    sweep             = sweep,
-                    maxSpeed          = maxSpeed,
+                    computeDerivedVel   = computeDerivedVel,
+                    carryRiders         = carryRiders,
+                    sweep               = sweep,
+                    maxSpeed            = maxSpeed,
                 },
                 source = source,
             };
         }
 
-        public override void FromDto(KinematicDriverConfigDto dto)
+        public override void FromDto(SharedGen.KinematicDriverConfigDto dto)
         {
-            if (dto == null) return;
+            if (dto == null)
+                return;
 
             if (dto.common != null)
             {
@@ -98,133 +81,158 @@ namespace JamUnity.Physics.Definition
                 maxSpeed          = dto.common.maxSpeed;
             }
 
-            if (dto.source == null)
-                return;
-
             waypoints.Clear();
             controlPoints.Clear();
-            ApplySourceDto(dto.source);
+
+            if (dto.source != null)
+                ApplyGeneratedSourceDto(dto.source);
+
             SyncAssetIdentity();
         }
-
-        private KinematicSourceDto CreateSourceDto(List<WaypointDto> waypointDtos, List<float[]> controlPointDtos)
+        
+        private SharedGen.KinematicSourceDto CreateGeneratedSourceDto()
         {
             switch (sourceType)
             {
                 case eKinematicSourceType.Waypoint:
-                    return new WaypointSourceDto
+                {
+                    var points = new List<SharedGen.KinematicWaypointDto>(waypoints.Count);
+                    for (int i = 0; i < waypoints.Count; ++i)
                     {
-                        sourceType      = eKinematicSourceType.Waypoint,
-                        waypoints       = waypointDtos,
+                        points.Add(new SharedGen.KinematicWaypointDto
+                        {
+                            pose = PhysicsGeneratedDtoAdapter.ToTransformDto(waypoints[i].p, Quaternion.identity),
+                            pauseDuration = 0f,
+                        });
+                    }
+
+                    return new SharedGen.WaypointSourceDto
+                    {
+                        sourceType      = PhysicsGeneratedDtoAdapter.ToGeneratedSourceType(sourceType),
+                        waypoints       = points,
                         speed           = speed,
-                        loopMode        = loop ? eWaypointLoopMode.Loop : eWaypointLoopMode.Once,
+                        loopMode        = PhysicsGeneratedDtoAdapter.ToGeneratedWaypointLoopMode(loop ? eWaypointLoopMode.Loop : eWaypointLoopMode.Once),
                         useEaseProfile  = useEaseProfile,
-                        easeType        = easeType,
+                        easeType        = PhysicsGeneratedDtoAdapter.ToGeneratedWaypointEaseType(easeType),
                     };
+                }
 
                 case eKinematicSourceType.Curve:
-                    return new CurveSourceDto
+                {
+                    var points = new List<List<float>>(controlPoints.Count);
+                    for (int i = 0; i < controlPoints.Count; ++i)
+                        points.Add(PhysicsGeneratedDtoAdapter.ToList(controlPoints[i]));
+
+                    return new SharedGen.CurveSourceDto
                     {
-                        sourceType      = eKinematicSourceType.Curve,
-                        controlPoints   = controlPointDtos,
-                        curveType       = curveType,
+                        sourceType      = PhysicsGeneratedDtoAdapter.ToGeneratedSourceType(sourceType),
+                        controlPoints   = points,
+                        type            = PhysicsGeneratedDtoAdapter.ToGeneratedCurveType(curveType),
                         speed           = speed,
                         duration        = duration,
                         loop            = loop,
                         buildSegments   = buildSegments ? 64u : 0u,
                         useEaseProfile  = useEaseProfile,
-                        easeType        = easeType,
+                        easeType        = PhysicsGeneratedDtoAdapter.ToGeneratedCurveEaseType(easeType),
                         alpha           = alpha,
                         degree          = 3u,
                     };
+                }
 
                 case eKinematicSourceType.Orbit:
-                    return new OrbitSourceDto
+                    return new SharedGen.OrbitSourceDto
                     {
-                        sourceType              = eKinematicSourceType.Orbit,
-                        centerMode              = eOrbitCenterMode.FixedPoint,
-                        fixedCenter             = PhysicsDtoUtil.ToArray(orbit.center),
-                        planeMode               = eOrbitPlaneMode.Custom,
-                        customPlaneNormal       = PhysicsDtoUtil.ToArray(orbit.axis),
-                        radiusMode              = eOrbitRadiusMode.Circle,
+                        sourceType              = PhysicsGeneratedDtoAdapter.ToGeneratedSourceType(sourceType),
+                        centerMode              = PhysicsGeneratedDtoAdapter.ToGeneratedOrbitCenterMode(eOrbitCenterMode.FixedPoint),
+                        fixedCenter             = PhysicsGeneratedDtoAdapter.ToList(orbit.center),
+                        planeMode               = PhysicsGeneratedDtoAdapter.ToGeneratedOrbitPlaneMode(eOrbitPlaneMode.Custom),
+                        customPlaneNormal       = PhysicsGeneratedDtoAdapter.ToList(orbit.axis),
+                        radiusMode              = PhysicsGeneratedDtoAdapter.ToGeneratedOrbitRadiusMode(eOrbitRadiusMode.Circle),
                         radius                  = orbit.radius,
-                        endMode                 = loop ? eOrbitEndMode.Loop : eOrbitEndMode.Clamp,
-                        orientationMode         = eOrbitOrientationMode.OrientAlongVelocity,
+                        endMode                 = PhysicsGeneratedDtoAdapter.ToGeneratedOrbitEndMode(loop ? eOrbitEndMode.Loop : eOrbitEndMode.Clamp),
+                        orientationMode         = PhysicsGeneratedDtoAdapter.ToGeneratedOrbitOrientationMode(eOrbitOrientationMode.OrientAlongVelocity),
                         computeDerivedVelocity  = networkPoseComputeDerivedVelocity,
                     };
 
                 case eKinematicSourceType.Follow:
-                    return new FollowSourceDto
+                    return new SharedGen.FollowSourceDto
                     {
-                        sourceType              = eKinematicSourceType.Follow,
-                        offset                  = PhysicsDtoUtil.ToArray(follow.offset),
-                        offsetSpace             = eFollowOffsetSpace.TargetLocal,
-                        rotationMode            = eFollowRotationMode.KeepWorldRotation,
+                        sourceType              = PhysicsGeneratedDtoAdapter.ToGeneratedSourceType(sourceType),
+                        offset                  = PhysicsGeneratedDtoAdapter.ToList(follow.offset),
+                        offsetSpace             = PhysicsGeneratedDtoAdapter.ToGeneratedFollowOffsetSpace(eFollowOffsetSpace.TargetLocal),
+                        rotationMode            = PhysicsGeneratedDtoAdapter.ToGeneratedFollowRotationMode(eFollowRotationMode.KeepWorldRotation),
                         keepLastPoseIfMissing   = true,
                         computeDerivedVelocity  = networkPoseComputeDerivedVelocity,
                     };
 
-                case eKinematicSourceType.NetworkPose:
                 default:
-                    return new NetworkPoseSourceDto
+                    return new SharedGen.NetworkPoseSourceDto
                     {
-                        sourceType             = eKinematicSourceType.NetworkPose,
+                        sourceType = PhysicsGeneratedDtoAdapter.ToGeneratedSourceType(eKinematicSourceType.NetworkPose),
                         computeDerivedVelocity = networkPoseComputeDerivedVelocity,
                     };
             }
         }
 
-        private void ApplySourceDto(KinematicSourceDto source)
+        private void ApplyGeneratedSourceDto(SharedGen.KinematicSourceDto source)
         {
             if (source == null)
                 return;
 
-            sourceType = source.sourceType;
+            sourceType = PhysicsGeneratedDtoAdapter.ToRuntimeSourceType(source switch
+            {
+                SharedGen.WaypointSourceDto     waypoint    => waypoint.sourceType,
+                SharedGen.CurveSourceDto        curve       => curve.sourceType,
+                SharedGen.OrbitSourceDto        orbitDto    => orbitDto.sourceType,
+                SharedGen.FollowSourceDto       followDto   => followDto.sourceType,
+                SharedGen.NetworkPoseSourceDto  networkPose => networkPose.sourceType,
+                _ => string.Empty,
+            });
 
             switch (source)
             {
-                case WaypointSourceDto waypointSource:
+                case SharedGen.WaypointSourceDto waypointSource:
                     speed           = waypointSource.speed;
-                    loop            = waypointSource.loopMode == eWaypointLoopMode.Loop;
+                    loop            = PhysicsGeneratedDtoAdapter.ToRuntimeWaypointLoopMode(waypointSource.loopMode) == eWaypointLoopMode.Loop;
                     useEaseProfile  = waypointSource.useEaseProfile;
-                    easeType        = waypointSource.easeType;
+                    easeType        = PhysicsGeneratedDtoAdapter.ToRuntimeEaseType(waypointSource.easeType);
                     if (waypointSource.waypoints != null)
                     {
                         for (int i = 0; i < waypointSource.waypoints.Count; ++i)
-                            waypoints.Add(new Waypoint { p = PhysicsDtoUtil.ToVector3(waypointSource.waypoints[i].pose?.p) });
+                            waypoints.Add(new Waypoint { p = PhysicsGeneratedDtoAdapter.ToVector3(waypointSource.waypoints[i].pose?.p) });
                     }
                     break;
 
-                case CurveSourceDto curveSource:
+                case SharedGen.CurveSourceDto curveSource:
                     speed           = curveSource.speed;
                     duration        = curveSource.duration;
                     loop            = curveSource.loop;
                     buildSegments   = curveSource.buildSegments != 0;
                     useEaseProfile  = curveSource.useEaseProfile;
-                    easeType        = curveSource.easeType;
+                    easeType        = PhysicsGeneratedDtoAdapter.ToRuntimeEaseType(curveSource.easeType);
                     alpha           = curveSource.alpha;
-                    curveType       = curveSource.curveType;
+                    curveType       = PhysicsGeneratedDtoAdapter.ToRuntimeCurveType(curveSource.type);
                     if (curveSource.controlPoints != null)
                     {
                         for (int i = 0; i < curveSource.controlPoints.Count; ++i)
-                            controlPoints.Add(PhysicsDtoUtil.ToVector3(curveSource.controlPoints[i]));
+                            controlPoints.Add(PhysicsGeneratedDtoAdapter.ToVector3(curveSource.controlPoints[i]));
                     }
                     break;
 
-                case OrbitSourceDto orbitSource:
-                    orbit.center = PhysicsDtoUtil.ToVector3(orbitSource.fixedCenter);
-                    orbit.axis   = PhysicsDtoUtil.ToVector3(orbitSource.customPlaneNormal);
+                case SharedGen.OrbitSourceDto orbitSource:
+                    orbit.center = PhysicsGeneratedDtoAdapter.ToVector3(orbitSource.fixedCenter);
+                    orbit.axis   = PhysicsGeneratedDtoAdapter.ToVector3(orbitSource.customPlaneNormal);
                     orbit.radius = orbitSource.radius;
-                    loop         = orbitSource.endMode == eOrbitEndMode.Loop;
+                    loop         = PhysicsGeneratedDtoAdapter.ToRuntimeOrbitEndMode(orbitSource.endMode) == eOrbitEndMode.Loop;
                     networkPoseComputeDerivedVelocity = orbitSource.computeDerivedVelocity;
                     break;
 
-                case FollowSourceDto followSource:
-                    follow.offset = PhysicsDtoUtil.ToVector3(followSource.offset);
+                case SharedGen.FollowSourceDto followSource:
+                    follow.offset = PhysicsGeneratedDtoAdapter.ToVector3(followSource.offset);
                     networkPoseComputeDerivedVelocity = followSource.computeDerivedVelocity;
                     break;
 
-                case NetworkPoseSourceDto networkPoseSource:
+                case SharedGen.NetworkPoseSourceDto networkPoseSource:
                     networkPoseComputeDerivedVelocity = networkPoseSource.computeDerivedVelocity;
                     break;
             }
@@ -242,4 +250,3 @@ namespace JamUnity.Physics.Definition
     }
     
 } // namespace JamUnity.Physics.Definition
-

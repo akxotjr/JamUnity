@@ -5,11 +5,12 @@ using UnityEngine;
 using JamUnity.Core.Data;
 using JamUnity.Actor.Runtime;
 using JamUnity.Physics.Definition;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Actor.Archetype
 { 
     [CreateAssetMenu(menuName = "JamUnity/Actor Archetype Data", fileName = "ActorArchetypeData")]
-    public sealed class ActorArchetypeData : AssetData<ActorArchetypeDto>
+    public sealed class ActorArchetypeData : AssetData<SharedGen.ActorArchetypeDto>
     {
         [SerializeField] private string     archetypeKeyOverride;
         [SerializeField, HideInInspector] private string archetypeKey;
@@ -47,7 +48,7 @@ namespace JamUnity.Actor.Archetype
             return authoring != null;
         }
 
-        public override ActorArchetypeDto ToDto()
+        public override SharedGen.ActorArchetypeDto ToDto()
         {
             string name = AssetName;
             if (string.IsNullOrWhiteSpace(name))
@@ -59,27 +60,23 @@ namespace JamUnity.Actor.Archetype
             if (TryGetPhysicsPrefabAuthoring(out PhysicsPrefabAuthoring physicsAuthoring))
                 physicsTemplate = physicsAuthoring.Template;
 
-            string physicsPrefab = physicsTemplate != null ? physicsTemplate.AssetName?.Trim() ?? string.Empty : string.Empty;
-            ulong physicsPrefabKey = physicsTemplate != null ? physicsTemplate.AssetKey : 0;
+            string physicsArchetype = physicsTemplate != null ? physicsTemplate.AssetName?.Trim() ?? string.Empty : string.Empty;
+            ulong physicsArchetypeKey = physicsTemplate != null ? physicsTemplate.AssetKey : 0;
 
-            return new ActorArchetypeDto
+            return new SharedGen.ActorArchetypeDto
             {
                 archetypeKey = key,
-                physicsPrefab = physicsPrefab,
-                physicsPrefabKey = physicsPrefabKey,
+                physicsArchetype = physicsArchetype,
+                physicsArchetypeKey = physicsArchetypeKey,
             };
         }
 
-        public override void FromDto(ActorArchetypeDto dto)
+        public override void FromDto(SharedGen.ActorArchetypeDto dto)
         {
             if (dto == null)
                 return;
 
-            ulong expectedKey = MakeArchetypeKey(AssetName);
-            archetypeKeyOverride = dto.archetypeKey != 0 && dto.archetypeKey != expectedKey
-                ? dto.archetypeKey.ToString(CultureInfo.InvariantCulture)
-                : string.Empty;
-
+            archetypeKeyOverride = string.Empty;
             SyncDerivedFields();
         }
 

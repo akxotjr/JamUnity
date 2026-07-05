@@ -1,11 +1,12 @@
 using UnityEngine;
 
 using JamUnity.Core.Data;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Physics.Definition
 {
     [CreateAssetMenu(menuName = "JamUnity/Physics/Mesh Data", fileName = "PhysicsMeshData")]
-    public sealed class MeshData : AssetData<MeshDto>
+    public sealed class MeshData : AssetData<SharedGen.MeshDto>
     {
         [SerializeField] private eMeshType  type;
         [SerializeField] private string     cookedPath      = string.Empty;
@@ -16,11 +17,11 @@ namespace JamUnity.Physics.Definition
         public eMeshType Type => type;
         public string CookedPath => cookedPath?.Trim() ?? string.Empty;
     
-        public override MeshDto ToDto()
+        public override SharedGen.MeshDto ToDto()
         {
-            return new MeshDto
+            return new SharedGen.MeshDto
             {
-                type                = type,
+                type                = PhysicsGeneratedDtoAdapter.ToGeneratedMeshType(type),
                 cookedPath          = CookedPath,
                 srcPath             = srcPath?.Trim() ?? string.Empty,
                 srcMeshIndex        = srcMeshIndex,
@@ -28,18 +29,18 @@ namespace JamUnity.Physics.Definition
             };
         }
     
-        public override void FromDto(MeshDto dto)
+        public override void FromDto(SharedGen.MeshDto dto)
         {
             if (dto == null) return;
-    
-            type                = dto.type;
+
+            type                = PhysicsGeneratedDtoAdapter.ToRuntimeMeshType(dto.type);
             cookedPath          = dto.cookedPath?.Trim() ?? string.Empty;
             srcPath             = dto.srcPath?.Trim() ?? string.Empty;
             srcMeshIndex        = dto.srcMeshIndex;
             srcPrimitiveIndex   = dto.srcPrimitiveIndex;
             SyncAssetIdentity();
         }
-    
+        
         protected override ulong ComputeDerivedAssetKey()
         {
             return PhysicsAssetDatabase.MakeHandleKey(AssetName);
@@ -52,4 +53,3 @@ namespace JamUnity.Physics.Definition
     }
     
 } // namespace JamUnity.Physics.Definition
-

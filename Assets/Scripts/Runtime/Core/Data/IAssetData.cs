@@ -7,10 +7,9 @@ namespace JamUnity.Core.Data
         ulong   AssetKey { get; }
     }
     
-    public interface IAssetData<TDto> : IAssetData where TDto : IJsonDto
+    public interface IAssetData<TDto> : IAssetData
     {
         TDto ToDto();
         void FromDto(TDto dto);
     }
 } // namespace JamUnity.Core.Data
-

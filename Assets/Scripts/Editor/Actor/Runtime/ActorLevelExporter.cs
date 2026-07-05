@@ -13,7 +13,7 @@ using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Editor.Actor.Runtime
 {
-    public static class LevelAssetExporter
+    public static class ActorLevelExporter
     {
         private const string ExportRelativeDirectory = "../Jam-dev/TestApp/Contents";
         private static readonly JsonSerializerSettings JsonSettings = new()

@@ -2,19 +2,19 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json;
-using UnityEditor;
 using UnityEngine;
+using UnityEditor;
+
+using JamUnity.Actor.Runtime;
 using JamUnity.Core.Data;
 using JamUnity.Editor.Core;
 using JamUnity.Physics.Definition;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Editor.Physics.Definition
 {
     public static class PhysicsAssetExporter
     {
-        private const string DatabaseFolder = "Assets/Data/Physics";
-        private const string ActorArchetypeFolder = "Assets/Data/ActorArchetypes";
-        private const string DefaultExportRelativePath = "../Jam-dev/TestApp/Contents/physics_asset.json";
         private static readonly JsonSerializerSettings JsonSettings = new()
         {
             Formatting = Formatting.Indented,
@@ -31,7 +31,7 @@ namespace JamUnity.Editor.Physics.Definition
                 if (TryResolveDefaultDatabase(out PhysicsAssetDatabase database, out _))
                     return TryExportAsset(database, out outputPath, out errorMessage);
 
-                return TryExportCollected(DefaultExportRelativePath, out outputPath, out errorMessage);
+                return TryExportCollected(PhysicsAssetDatabase.DefaultSharedDataPath, out outputPath, out errorMessage);
             }
 
             public override bool TryValidate(out string errorMessage)
@@ -88,11 +88,11 @@ namespace JamUnity.Editor.Physics.Definition
                 return false;
             }
 
-            if (!TryBuildExportDto(database, out PhysicsAssetDto root, out errorMessage))
+            if (!TryBuildExportDto(database, out SharedGen.PhysicsAssetRootDto root, out errorMessage))
                 return false;
 
             string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
-            outputPath = ResolveOutputPath(projectRoot, database.ExportRelativePath);
+            outputPath = ResolveOutputPath(projectRoot, database.SharedDataPath);
             if (string.IsNullOrWhiteSpace(outputPath))
             {
                 errorMessage = "Physics asset export path is empty.";
@@ -113,7 +113,7 @@ namespace JamUnity.Editor.Physics.Definition
         public static string GetDefaultOutputPath()
         {
             string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
-            return ResolveOutputPath(projectRoot, DefaultExportRelativePath);
+            return ResolveOutputPath(projectRoot, PhysicsAssetDatabase.DefaultSharedDataPath);
         }
 
         public static bool TryValidateCollected(out string errorMessage)
@@ -132,11 +132,11 @@ namespace JamUnity.Editor.Physics.Definition
             if (!TryResolveDefaultDatabase(out PhysicsAssetDatabase database, out errorMessage))
                 return false;
 
-            if (!TryBuildExportDto(database, out PhysicsAssetDto root, out errorMessage))
+            if (!TryBuildExportDto(database, out SharedGen.PhysicsAssetRootDto root, out errorMessage))
                 return false;
 
             string projectRoot = Directory.GetParent(Application.dataPath)!.FullName;
-            string relativeOrAbsolutePath = string.IsNullOrWhiteSpace(configuredPath) ? DefaultExportRelativePath : configuredPath;
+            string relativeOrAbsolutePath = string.IsNullOrWhiteSpace(configuredPath) ? PhysicsAssetDatabase.DefaultSharedDataPath : configuredPath;
             outputPath = ResolveOutputPath(projectRoot, relativeOrAbsolutePath);
             if (string.IsNullOrWhiteSpace(outputPath))
             {
@@ -162,9 +162,9 @@ namespace JamUnity.Editor.Physics.Definition
             return AssetEditorUtil.ResolveProjectPath(projectRoot, trimmed);
         }
 
-        private static bool TryBuildExportDto(PhysicsAssetDatabase database, out PhysicsAssetDto root, out string errorMessage)
+        private static bool TryBuildExportDto(PhysicsAssetDatabase database, out SharedGen.PhysicsAssetRootDto root, out string errorMessage)
         {
-            root = new PhysicsAssetDto
+            root = new SharedGen.PhysicsAssetRootDto
             {
                 version = database != null ? database.Version : 1
             };
@@ -178,16 +178,16 @@ namespace JamUnity.Editor.Physics.Definition
 
             database.SortAndClean();
 
-            AssetExporterBase.CollectNamedAssets(database.Materials, root.materials, errors);
-            AssetExporterBase.CollectNamedAssets(database.Meshes, root.meshes, errors);
-            AssetExporterBase.CollectNamedAssets(database.Shapes, root.shapes, errors);
-            AssetExporterBase.CollectNamedAssets(database.DynamicBodies, root.dynBodies, errors);
-            AssetExporterBase.CollectNamedAssets(database.CctBodies, root.cctBodies, errors);
-            AssetExporterBase.CollectNamedAssets(database.CharacterMoveConfigs, root.charMoveConfigs, errors);
-            AssetExporterBase.CollectNamedAssets(database.KinematicDriverConfigs, root.kinematicDriverConfigs, errors);
-            AssetExporterBase.CollectNamedAssets(database.ProjectileConfigs, root.projectileConfigs, errors);
-            AssetExporterBase.CollectNamedAssets(database.Templates, root.templates, errors);
-            ValidateTemplates(database.Templates, root, errors);
+            CollectNamedAssets(database.Materials, root.materials, errors, static asset => asset.ToDto());
+            CollectNamedAssets(database.Meshes, root.meshes, errors, static asset => asset.ToDto());
+            CollectNamedAssets(database.Shapes, root.shapes, errors, static asset => asset.ToDto());
+            CollectNamedAssets(database.DynamicBodies, root.dynBodies, errors, static asset => asset.ToDto());
+            CollectNamedAssets(database.CctBodies, root.cctBodies, errors, static asset => asset.ToDto());
+            CollectNamedAssets(database.CharacterMoveConfigs, root.charMoveConfigs, errors, static asset => asset.ToDto());
+            CollectNamedAssets(database.KinematicDriverConfigs, root.kinematicDriverConfigs, errors, static asset => asset.ToDto());
+            CollectNamedAssets(database.ProjectileConfigs, root.projectileConfigs, errors, static asset => asset.ToDto());
+            CollectNamedAssets(database.Templates, root.archetypes, errors, static asset => asset.ToDto());
+            ValidateArchetypes(database.Templates, root, errors);
 
             errorMessage = FormatErrors(errors);
             return errors.Count == 0;
@@ -202,16 +202,16 @@ namespace JamUnity.Editor.Physics.Definition
                 return true;
             }
 
-            string[] guids = AssetDatabase.FindAssets("t:PhysicsAssetDatabase", new[] { DatabaseFolder });
+            string[] guids = AssetDatabase.FindAssets("t:PhysicsAssetDatabase", new[] { PhysicsAssetDatabase.PhysicsDataRoot });
             if (guids.Length == 0)
             {
-                errorMessage = $"No PhysicsAssetDatabase found under '{DatabaseFolder}'.";
+                errorMessage = $"No PhysicsAssetDatabase found under '{PhysicsAssetDatabase.PhysicsDataRoot}'.";
                 return false;
             }
 
             if (guids.Length > 1)
             {
-                errorMessage = $"Multiple PhysicsAssetDatabase assets found under '{DatabaseFolder}'. Select one explicitly.";
+                errorMessage = $"Multiple PhysicsAssetDatabase assets found under '{PhysicsAssetDatabase.PhysicsDataRoot}'. Select one explicitly.";
                 return false;
             }
 
@@ -227,12 +227,50 @@ namespace JamUnity.Editor.Physics.Definition
             return true;
         }
 
+        private static void CollectNamedAssets<TAsset, TDto>(IReadOnlyList<TAsset> source, Dictionary<string, TDto> output, List<string> errors, Func<TAsset, TDto> toDto)
+            where TAsset : UnityEngine.Object, IAssetData
+            where TDto : class
+        {
+            output.Clear();
+            if (source == null)
+                return;
+
+            for (int i = 0; i < source.Count; ++i)
+            {
+                TAsset asset = source[i];
+                if (asset == null)
+                    continue;
+
+                string assetName = NormalizeName(asset.AssetName);
+                if (string.IsNullOrWhiteSpace(assetName))
+                {
+                    errors.Add($"{typeof(TAsset).Name} has empty name.");
+                    continue;
+                }
+
+                if (output.ContainsKey(assetName))
+                {
+                    errors.Add($"duplicate {typeof(TAsset).Name} name '{assetName}'.");
+                    continue;
+                }
+
+                TDto dto = toDto(asset);
+                if (dto == null)
+                {
+                    errors.Add($"[{assetName}] failed to build dto from {typeof(TAsset).Name}.");
+                    continue;
+                }
+
+                output.Add(assetName, dto);
+            }
+        }
+
         private static string NormalizeName(string value)
         {
             return AssetExporterBase.NormalizeName(value);
         }
 
-        private static void ValidateTemplates(IReadOnlyList<ActorTemplateData> templates, PhysicsAssetDto root, List<string> errors)
+        private static void ValidateArchetypes(IReadOnlyList<ActorTemplateData> templates, SharedGen.PhysicsAssetRootDto root, List<string> errors)
         {
             for (int i = 0; i < templates.Count; ++i)
             {
@@ -270,7 +308,7 @@ namespace JamUnity.Editor.Physics.Definition
             }
         }
 
-        private static void ValidateShapeRefs(string templateName, string label, IReadOnlyList<ShapeData> refs, Dictionary<string, ShapeDto> lookup, List<string> errors)
+        private static void ValidateShapeRefs(string templateName, string label, IReadOnlyList<ShapeData> refs, Dictionary<string, SharedGen.ShapeDto> lookup, List<string> errors)
         {
             if (refs == null)
                 return;
@@ -292,7 +330,7 @@ namespace JamUnity.Editor.Physics.Definition
 
         private static void ValidateNamedRef<TAsset, TDto>(string templateName, string label, TAsset asset, Dictionary<string, TDto> lookup, List<string> errors, bool required)
             where TAsset : UnityEngine.Object, IAssetData
-            where TDto : IJsonDto
+            where TDto : class
         {
             string name = NormalizeName(asset != null ? asset.AssetName : string.Empty);
             if (string.IsNullOrWhiteSpace(name))
@@ -315,3 +353,4 @@ namespace JamUnity.Editor.Physics.Definition
         }
     }
 } // namespace JamUnity.Editor.Physics.Definition
+

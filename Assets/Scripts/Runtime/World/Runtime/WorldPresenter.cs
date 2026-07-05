@@ -13,7 +13,7 @@ namespace JamUnity.World.Runtime
             public GameObject   go;
             public Vector3      targetPos;
             public Quaternion   targetRot;
-            public ulong        archetypeKey;
+            public ulong        actorArchetypeKey;
             public bool         isLevelActor;
             public bool         isLocal;
         }
@@ -57,10 +57,10 @@ namespace JamUnity.World.Runtime
         {
             if (actors.TryGetValue(ev.objectId, out var existing))
             {
-                if (existing.archetypeKey == 0 && ev.archetypeKey != 0)
+                if (existing.actorArchetypeKey == 0 && ev.actorArchetypeKey != 0)
                     TryReplaceActorObject(existing, ev);
     
-                existing.archetypeKey = ev.archetypeKey;
+                existing.actorArchetypeKey = ev.actorArchetypeKey;
                 existing.isLevelActor = ev.isLevelActor != 0;
                 existing.isLocal = ev.isLocal != 0;
                 return;
@@ -75,7 +75,7 @@ namespace JamUnity.World.Runtime
                 go = go,
                 targetPos = go.transform.position,
                 targetRot = go.transform.rotation,
-                archetypeKey = ev.archetypeKey,
+                actorArchetypeKey = ev.actorArchetypeKey,
                 isLevelActor = ev.isLevelActor != 0,
                 isLocal = ev.isLocal != 0
             };
@@ -100,7 +100,7 @@ namespace JamUnity.World.Runtime
                 OnActorSpawned(new CoreNative.ActorSpawnedEvent
                 {
                     objectId = state.objectId,
-                    archetypeKey = 0,
+                    actorArchetypeKey = 0,
                     isLevelActor = state.isLevelActor,
                     isLocal = state.isLocal
                 });
@@ -155,8 +155,8 @@ namespace JamUnity.World.Runtime
         {
             Transform parent = ResolveParent(ev.isLevelActor != 0);
             if (actorManager != null
-                && ev.archetypeKey != 0
-                && actorManager.TryInstantiate(ev.archetypeKey, ev.objectId, parent, out var go))
+                && ev.actorArchetypeKey != 0
+                && actorManager.TryInstantiate(ev.actorArchetypeKey, ev.objectId, parent, out var go))
             {
                 return go;
             }
@@ -175,7 +175,7 @@ namespace JamUnity.World.Runtime
         {
             Transform parent = ResolveParent(ev.isLevelActor != 0);
             if (actorManager == null
-                || !actorManager.TryInstantiate(ev.archetypeKey, ev.objectId, parent, out var replacement))
+                || !actorManager.TryInstantiate(ev.actorArchetypeKey, ev.objectId, parent, out var replacement))
             {
                 return false;
             }

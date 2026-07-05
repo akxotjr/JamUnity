@@ -2,12 +2,13 @@ using System;
 using UnityEngine;
 
 using JamUnity.Core.Data;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Physics.Definition
 {
         
     [CreateAssetMenu(menuName = "JamUnity/Physics/Character Move Config Data", fileName = "CharacterMoveConfigData")]
-    public sealed class CharacterMoveConfigData : AssetData<CharacterMoveConfigDto>
+    public sealed class CharacterMoveConfigData : AssetData<SharedGen.CharacterMoveConfigDto>
     {
         [Serializable]
         public struct StanceConfig
@@ -67,9 +68,9 @@ namespace JamUnity.Physics.Definition
         [SerializeField] private JumpConfig   jump;
         [SerializeField] private DashConfig   dash;
 
-        public override CharacterMoveConfigDto ToDto()
+        public override SharedGen.CharacterMoveConfigDto ToDto()
         {
-            return new CharacterMoveConfigDto
+            return new SharedGen.CharacterMoveConfigDto
             {
                 gravity             = gravity,
                 groundAccel         = groundAccel,
@@ -81,45 +82,14 @@ namespace JamUnity.Physics.Definition
                 hardSpeedCapAir     = hardSpeedCapAir,
                 softCapStartAir     = softCapStartAir,
                 softCapStrengthAir  = softCapStrengthAir,
-                stance = new StanceConfigDto
-                {
-                    standingHeight          = stance.standingHeight,
-                    crouchHeight            = stance.crouchHeight,
-                    crouchSpeedMultiplier   = stance.crouchSpeedMultiplier,
-                    holdToCrouch            = stance.holdToCrouch,
-                    proneHeight             = stance.proneHeight,
-                    proneSpeedMultiplier    = stance.proneSpeedMultiplier,
-                    holdToProne             = stance.holdToProne,
-                },
-                gait = new GaitConfigDto
-                {
-                    walkSpeedMultiplier     = gait.walkSpeedMultiplier,
-                    runSpeedMultiplier      = gait.runSpeedMultiplier,
-                    sprintSpeedMultiplier   = gait.sprintSpeedMultiplier,
-                    sprintAccelMultiplier   = gait.sprintAccelMultiplier,
-                    sprintMinSpeedToStart   = gait.sprintMinSpeedToStart,
-                    sprintAllowInAir        = gait.sprintAllowInAir,
-                },
-                jump = new JumpConfigDto
-                {
-                    speed       = jump.speed,
-                    coyoteTime  = jump.coyoteTime,
-                    jumpBuffer  = jump.jumpBuffer,
-                    edgeTrigger = jump.edgeTrigger,
-                },
-                dash = new DashConfigDto
-                {
-                    speed               = dash.speed,
-                    duration            = dash.duration,
-                    overrideLocomotion  = dash.overrideLocomotion,
-                    allowInAir          = dash.allowInAir,
-                    endOnCollision      = dash.endOnCollision,
-                    steerFactor         = dash.steerFactor,
-                },
+                stance              = PhysicsGeneratedDtoAdapter.ToGeneratedStanceDto(stance),
+                gait                = PhysicsGeneratedDtoAdapter.ToGeneratedGaitDto(gait),
+                jump                = PhysicsGeneratedDtoAdapter.ToGeneratedJumpDto(jump),
+                dash                = PhysicsGeneratedDtoAdapter.ToGeneratedDashDto(dash),
             };
         }
-
-        public override void FromDto(CharacterMoveConfigDto dto)
+        
+        public override void FromDto(SharedGen.CharacterMoveConfigDto dto)
         {
             if (dto == null) return;
 
@@ -133,48 +103,13 @@ namespace JamUnity.Physics.Definition
             hardSpeedCapAir     = dto.hardSpeedCapAir;
             softCapStartAir     = dto.softCapStartAir;
             softCapStrengthAir  = dto.softCapStrengthAir;
-
-            if (dto.stance != null)
-            {
-                stance.standingHeight        = dto.stance.standingHeight;
-                stance.crouchHeight          = dto.stance.crouchHeight;
-                stance.crouchSpeedMultiplier = dto.stance.crouchSpeedMultiplier;
-                stance.holdToCrouch          = dto.stance.holdToCrouch;
-                stance.proneHeight           = dto.stance.proneHeight;
-                stance.proneSpeedMultiplier  = dto.stance.proneSpeedMultiplier;
-                stance.holdToProne           = dto.stance.holdToProne;
-            }
-
-            if (dto.gait != null)
-            {
-                gait.walkSpeedMultiplier    = dto.gait.walkSpeedMultiplier;
-                gait.runSpeedMultiplier     = dto.gait.runSpeedMultiplier;
-                gait.sprintSpeedMultiplier  = dto.gait.sprintSpeedMultiplier;
-                gait.sprintAccelMultiplier  = dto.gait.sprintAccelMultiplier;
-                gait.sprintMinSpeedToStart  = dto.gait.sprintMinSpeedToStart;
-                gait.sprintAllowInAir       = dto.gait.sprintAllowInAir;
-            }
-
-            if (dto.jump != null)
-            {
-                jump.speed       = dto.jump.speed;
-                jump.coyoteTime  = dto.jump.coyoteTime;
-                jump.jumpBuffer  = dto.jump.jumpBuffer;
-                jump.edgeTrigger = dto.jump.edgeTrigger;
-            }
-
-            if (dto.dash != null)
-            {
-                dash.speed              = dto.dash.speed;
-                dash.duration           = dto.dash.duration;
-                dash.overrideLocomotion = dto.dash.overrideLocomotion;
-                dash.allowInAir         = dto.dash.allowInAir;
-                dash.endOnCollision     = dto.dash.endOnCollision;
-                dash.steerFactor        = dto.dash.steerFactor;
-            }
+            stance              = PhysicsGeneratedDtoAdapter.ToRuntimeStanceConfig(dto.stance);
+            gait                = PhysicsGeneratedDtoAdapter.ToRuntimeGaitConfig(dto.gait);
+            jump                = PhysicsGeneratedDtoAdapter.ToRuntimeJumpConfig(dto.jump);
+            dash                = PhysicsGeneratedDtoAdapter.ToRuntimeDashConfig(dto.dash);
             SyncAssetIdentity();
         }
-
+        
         protected override ulong ComputeDerivedAssetKey()
         {
             return PhysicsAssetDatabase.MakeHandleKey(AssetName);

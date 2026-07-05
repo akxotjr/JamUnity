@@ -9,9 +9,11 @@ namespace JamUnity.World.Archetype
     [CreateAssetMenu(menuName = "JamUnity/World Archetype Database", fileName = "WorldArchetypeDatabase")]
     public sealed class WorldArchetypeDatabase : ListBackedDatabase<WorldArchetypeData>
     {
+        public const string DatabaseAssetPath = Core.Util.Path.WorldArchetypeDatabaseAssetPath;
         public const string WorldArchetypeDataRoot = "Assets/Data/WorldArchetypes";
+        public const string DefaultSharedDataPath = Core.Util.Path.WorldArchetypesPath;
     
-        [SerializeField] private string worldArchetypesAssetPath = string.Empty;
+        [SerializeField] private string worldArchetypesAssetPath = DefaultSharedDataPath;
         [SerializeField] private int    version = 1;
         [SerializeField] private List<WorldArchetypeData> entries = new();
     
@@ -20,6 +22,7 @@ namespace JamUnity.World.Archetype
         [NonSerialized] private readonly Dictionary<ulong, WorldArchetypeData>  entriesByArchetypeKey = new();
     
         public string WorldArchetypesAssetPath => worldArchetypesAssetPath?.Trim() ?? string.Empty;
+        public string ResolvedWorldArchetypesAssetPath => Core.Util.Path.ResolveProjectPath(WorldArchetypesAssetPath);
         public int Version => version > 0 ? version : 1;
         public IReadOnlyList<WorldArchetypeData> Entries => EntriesReadonly;
         public IReadOnlyDictionary<string, WorldArchetypeData> EntriesByName

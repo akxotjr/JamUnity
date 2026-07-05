@@ -39,11 +39,9 @@ namespace JamUnity.Core.Data
     }
     
     public abstract class AssetData<TDto> : AssetData, IAssetData<TDto>
-        where TDto : IJsonDto
     {
         public abstract TDto ToDto();
         public abstract void FromDto(TDto dto);
     }
     
 } // namespace JamUnity.Core.Data
-

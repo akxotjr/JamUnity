@@ -55,7 +55,11 @@ namespace JamUnity.Editor.Core
                 string assetPath = AssetDatabase.GUIDToAssetPath(guids[i]);
                 TAsset asset = AssetDatabase.LoadAssetAtPath<TAsset>(assetPath);
                 if (asset != null)
-                    result[asset.AssetName] = asset;
+                {
+                    string assetName = AssetEditorUtil.NormalizeName(asset.AssetName);
+                    if (!string.IsNullOrWhiteSpace(assetName))
+                        result[assetName] = asset;
+                }
             }
 
             return result;
@@ -67,14 +71,13 @@ namespace JamUnity.Editor.Core
             Func<string, TAsset> loadOrCreateAsset,
             Action<TAsset, string, TDto> apply)
             where TAsset : ScriptableObject, IAssetData<TDto>
-            where TDto : IJsonDto
         {
             if (source == null)
                 return;
 
             foreach (KeyValuePair<string, TDto> pair in source)
             {
-                string assetName = pair.Key;
+                string assetName = AssetEditorUtil.NormalizeName(pair.Key);
                 if (string.IsNullOrWhiteSpace(assetName))
                     continue;
 
@@ -99,17 +102,16 @@ namespace JamUnity.Editor.Core
             Dictionary<string, TDto> output,
             List<string> errors)
             where TAsset : UnityEngine.Object, IAssetData<TDto>
-            where TDto : IJsonDto
         {
             output.Clear();
 
-            for (int i = 0; i < source.Count; ++i)  
+            for (int i = 0; i < source.Count; ++i)
             {
                 TAsset asset = source[i];
                 if (asset == null)
                     continue;
 
-                string assetName = NormalizeName(asset.AssetName);
+                string assetName = AssetEditorUtil.NormalizeName(asset.AssetName);
                 if (string.IsNullOrWhiteSpace(assetName))
                 {
                     errors.Add($"{typeof(TAsset).Name} has empty name.");
@@ -139,7 +141,7 @@ namespace JamUnity.Editor.Core
 
         internal static string NormalizeName(string value)
         {
-            return value?.Trim() ?? string.Empty;
+            return AssetEditorUtil.NormalizeName(value);
         }
     }
 
@@ -186,6 +188,11 @@ namespace JamUnity.Editor.Core
                 namedAsset.AssetName = assetName;
 
             return asset;
+        }
+
+        public static string NormalizeName(string value)
+        {
+            return value?.Trim() ?? string.Empty;
         }
 
         public static string ResolveProjectPath(string projectRoot, string configuredPath)

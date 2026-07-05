@@ -1,11 +1,12 @@
 using UnityEngine;
 
 using JamUnity.Core.Data;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Physics.Definition
 {
     [CreateAssetMenu(menuName = "JamUnity/Physics/Dynamic Body Data", fileName = "DynamicBodyData")]
-    public sealed class DynamicBodyData : AssetData<DynamicBodyDto>
+    public sealed class DynamicBodyData : AssetData<SharedGen.DynamicBodyDto>
     {
         [SerializeField] private float   density        = 1f;
         [SerializeField] private Vector3 linearVelocity;
@@ -13,25 +14,25 @@ namespace JamUnity.Physics.Definition
         [SerializeField] private float   linearDamping;
         [SerializeField] private float   angularDamping;
     
-        public override DynamicBodyDto ToDto()
+        public override SharedGen.DynamicBodyDto ToDto()
         {
-            return new DynamicBodyDto
+            return new SharedGen.DynamicBodyDto
             {
                 density         = density,
-                linearVelocity  = PhysicsDtoUtil.ToArray(linearVelocity),
-                angularVelocity = PhysicsDtoUtil.ToArray(angularVelocity),
+                linearVelocity  = PhysicsGeneratedDtoAdapter.ToList(linearVelocity),
+                angularVelocity = PhysicsGeneratedDtoAdapter.ToList(angularVelocity),
                 linearDamping   = linearDamping,
                 angularDamping  = angularDamping,
             };
         }
     
-        public override void FromDto(DynamicBodyDto dto)
+        public override void FromDto(SharedGen.DynamicBodyDto dto)
         {
             if (dto == null) return;
-    
+
             density         = dto.density;
-            linearVelocity  = PhysicsDtoUtil.ToVector3(dto.linearVelocity);
-            angularVelocity = PhysicsDtoUtil.ToVector3(dto.angularVelocity);
+            linearVelocity  = PhysicsGeneratedDtoAdapter.ToVector3(dto.linearVelocity);
+            angularVelocity = PhysicsGeneratedDtoAdapter.ToVector3(dto.angularVelocity);
             linearDamping   = dto.linearDamping;
             angularDamping  = dto.angularDamping;
             SyncAssetIdentity();
@@ -48,5 +49,4 @@ namespace JamUnity.Physics.Definition
         }
     }
     
-} // namespace JamUnity.Physics.Definition
-
+} // namespace JamUnity.Physics.Definition  

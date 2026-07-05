@@ -1,11 +1,12 @@
 using UnityEngine;
 
 using JamUnity.Core.Data;
+using SharedGen = JamUnity.SharedData.Generated;
 
 namespace JamUnity.Physics.Definition
 {
     [CreateAssetMenu(menuName = "JamUnity/Physics/CCT Body Data", fileName = "CctBodyData")]
-    public sealed class CctBodyData : AssetData<CctBodyDto>
+    public sealed class CctBodyData : AssetData<SharedGen.CctBodyDto>
     {
         [SerializeField] private float          radius          = 0.5f;
         [SerializeField] private float          height          = 1f;
@@ -22,15 +23,15 @@ namespace JamUnity.Physics.Definition
 
         public MaterialData Material => material;
 
-        public override CctBodyDto ToDto()
+        public override SharedGen.CctBodyDto ToDto()
         {
-            return new CctBodyDto
+            return new SharedGen.CctBodyDto
             {
-                radius              = radius,
+                radius              = radius,   
                 height              = height,
-                material            = HandleRef.FromAsset(material),
+                material            = PhysicsGeneratedDtoAdapter.ToHandleName(material),
                 density             = density,
-                policy              = policy,
+                policy              = PhysicsGeneratedDtoAdapter.ToGeneratedCctPolicy(policy),
                 slopeLimit          = slopeLimit,
                 invisibleWallHeight = invisibleWallHeight,
                 maxJumpHeight       = maxJumpHeight,
@@ -40,15 +41,15 @@ namespace JamUnity.Physics.Definition
                 volumeGrowth        = volumeGrowth,
             };
         }
-
-        public override void FromDto(CctBodyDto dto)
+        
+        public override void FromDto(SharedGen.CctBodyDto dto)
         {
             if (dto == null) return;
 
             radius              = dto.radius;
             height              = dto.height;
             density             = dto.density;
-            policy              = dto.policy;
+            policy              = PhysicsGeneratedDtoAdapter.ToRuntimeCctPolicy(dto.policy);
             slopeLimit          = dto.slopeLimit;
             invisibleWallHeight = dto.invisibleWallHeight;
             maxJumpHeight       = dto.maxJumpHeight;

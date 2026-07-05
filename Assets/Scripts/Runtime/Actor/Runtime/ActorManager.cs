@@ -23,15 +23,15 @@ namespace JamUnity.Actor.Runtime
             physicsAssetDatabase = physicsDatabase;
         }
     
-        public bool TryInstantiate(ulong archetypeKey, uint objectId, out GameObject instance)
+        public bool TryInstantiate(ulong actorArchetypeKey, uint objectId, out GameObject instance)
         {
-            return TryInstantiate(archetypeKey, objectId, defaultParent, out instance);
+            return TryInstantiate(actorArchetypeKey, objectId, defaultParent, out instance);
         }
     
-        public bool TryInstantiate(ulong archetypeKey, uint objectId, Transform parentOverride, out GameObject instance)
+        public bool TryInstantiate(ulong actorArchetypeKey, uint objectId, Transform parentOverride, out GameObject instance)
         {
             if (actorArchetypeDatabase == null
-                || !actorArchetypeDatabase.TryGetActorPrefab(archetypeKey, out GameObject prefab)
+                || !actorArchetypeDatabase.TryGetActorPrefab(actorArchetypeKey, out GameObject prefab)
                 || prefab == null)
             {
                 instance = null;

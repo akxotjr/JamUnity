@@ -2,7 +2,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-using JamUnity.Client.Runtime;
 using JamUnity.Core.Input;
 using JamUnity.Core.Network;
 using JamUnity.World.Runtime;
@@ -32,31 +31,9 @@ namespace JamUnity.Editor.Client.Runtime
             NetworkDriver networkDriver = clientRoot.AddComponent<NetworkDriver>();
             WorldManager worldManager = clientRoot.AddComponent<WorldManager>();
             InputAdapter inputAdapter = clientRoot.AddComponent<InputAdapter>();
-            ClientRoot root = clientRoot.AddComponent<ClientRoot>();
-
-            WireClientRootReferences(root, networkDriver, worldManager, inputAdapter);
-
             Undo.RegisterCreatedObjectUndo(clientRoot, "Create Client Root");
             EditorSceneManager.MarkSceneDirty(clientRoot.scene);
             return clientRoot;
-        }
-
-        private static void WireClientRootReferences(
-            ClientRoot root,
-            NetworkDriver networkDriver,
-            WorldManager worldManager,
-            InputAdapter inputAdapter)
-        {
-            SerializedObject rootSo = new(root);
-            rootSo.FindProperty("networkDriver").objectReferenceValue = networkDriver;
-            rootSo.FindProperty("worldManager").objectReferenceValue = worldManager;
-            rootSo.FindProperty("inputAdapter").objectReferenceValue = inputAdapter;
-            rootSo.ApplyModifiedPropertiesWithoutUndo();
-
-            EditorUtility.SetDirty(root);
-            EditorUtility.SetDirty(networkDriver);
-            EditorUtility.SetDirty(worldManager);
-            EditorUtility.SetDirty(inputAdapter);
         }
     }
 } // namespace JamUnity.Editor.Client.Runtime

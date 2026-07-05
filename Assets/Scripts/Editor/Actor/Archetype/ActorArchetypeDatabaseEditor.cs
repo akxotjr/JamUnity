@@ -45,7 +45,7 @@ namespace JamUnity.Editor.Actor.Archetype
                     InvokeDatabaseMutation("Sync Actor Archetypes", ActorArchetypeDatabaseImporter.TryImport);
     
                 if (GUILayout.Button("Write To Shared"))
-                    InvokeDatabaseMutation("Write Actor Archetypes", ActorArchetypeDatabaseImporter.TrySave);
+                    InvokeDatabaseMutation("Write Actor Archetypes", ActorArchetypeDatabaseExporter.TryExport);
             }
     
             using (new EditorGUILayout.HorizontalScope())
@@ -53,7 +53,7 @@ namespace JamUnity.Editor.Actor.Archetype
                 if (GUILayout.Button("Validate"))
                 {
                     ActorArchetypeDatabase database = (ActorArchetypeDatabase)target;
-                    if (ActorArchetypeDatabaseImporter.TryValidate(database, out string message))
+                    if (ActorArchetypeDatabaseExporter.TryValidate(database, out string message))
                         Debug.Log(message);
                     else
                         Debug.LogError(message);
@@ -68,7 +68,11 @@ namespace JamUnity.Editor.Actor.Archetype
             EditorGUILayout.LabelField("Configuration", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(sharedDataPathProp, new GUIContent("Shared Data Path"));
             using (new EditorGUI.DisabledScope(true))
+            {
+                EditorGUILayout.TextField("Database Asset Path", ActorArchetypeDatabase.DatabaseAssetPath);
+                EditorGUILayout.TextField("Asset Data Root", ActorArchetypeDatabase.ActorArchetypeDataRoot);
                 EditorGUILayout.PropertyField(sharedDataVersionProp, new GUIContent("Shared Data Version"));
+            }
             EditorGUILayout.Space();
         }
     

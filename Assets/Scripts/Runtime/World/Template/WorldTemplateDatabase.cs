@@ -9,9 +9,11 @@ namespace JamUnity.World.Template
     [CreateAssetMenu(menuName = "JamUnity/World Template Database", fileName = "WorldTemplateDatabase")]
     public sealed class WorldTemplateDatabase : ListBackedDatabase<WorldTemplateData>
     {
+        public const string DatabaseAssetPath = Core.Util.Path.WorldTemplateDatabaseAssetPath;
         public const string WorldTemplateDataRoot = "Assets/Data/WorldTemplates";
+        public const string DefaultSharedDataPath = Core.Util.Path.WorldTemplatesPath;
     
-        [SerializeField] private string worldTemplateAssetPath = string.Empty;
+        [SerializeField] private string worldTemplateAssetPath = DefaultSharedDataPath;
         [SerializeField] private int version = 1;
         [SerializeField] private List<WorldTemplateData> entries = new();
     
@@ -19,6 +21,7 @@ namespace JamUnity.World.Template
         [NonSerialized] private readonly Dictionary<ulong, WorldTemplateData>  entriesByTemplateKey = new();
     
         public string WorldTemplateAssetPath => worldTemplateAssetPath?.Trim() ?? string.Empty;
+        public string ResolvedWorldTemplateAssetPath => Core.Util.Path.ResolveProjectPath(WorldTemplateAssetPath);
         public int Version => version > 0 ? version : 1;
         public IReadOnlyList<WorldTemplateData> Entries => EntriesReadonly;
         public IReadOnlyDictionary<string, WorldTemplateData> EntriesByName
@@ -102,4 +105,3 @@ namespace JamUnity.World.Template
         }
     }
 } // namespace JamUnity.World.Template
-

@@ -28,19 +28,19 @@ namespace JamUnity.Editor.Actor.Archetype
         var actorData = (ActorArchetypeData)target;
 
         EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("Import Archetypes"))
+        if (GUILayout.Button("Sync From Shared"))
         {
-            if (!ActorArchetypeImporter.TryImportActorArchetypes(out string message))
+            if (!ActorArchetypeDatabaseImporter.TryImport(out string message))
                 Debug.LogError(message);
         }
-        if (GUILayout.Button("Export Archetypes"))
+        if (GUILayout.Button("Write To Shared"))
         {
-            if (!ActorArchetypeExporter.TryExportActorArchetypes(out _, out string message))
+            if (!ActorArchetypeDatabaseExporter.TryExport(out string message))
                 Debug.LogError(message);
         }
         if (GUILayout.Button("Validate"))
         {
-            if (ActorArchetypeImporter.TryValidateActorArchetypesImport(out string message))
+            if (ActorArchetypeDatabaseExporter.TryValidate(out string message))
                 Debug.Log(message);
             else
                 Debug.LogError(message);
